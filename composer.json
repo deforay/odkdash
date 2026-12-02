@@ -28,7 +28,7 @@
         "slim/psr7": "^1.8",
         "slim/slim": "^4.15.3",
         "symfony/console": "^8.1.11",
-        "symfony/mailer": "^8.1.10",
+        "symfony/mailer": "^8.1.12",
         "symfony/translation": "^8.1.11",
         "szymach/c-pchart": "^3.1.1",
         "tecnickcom/tcpdf": "^6.11.4"
