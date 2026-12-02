@@ -20,7 +20,9 @@ use Psr\Http\Server\RequestHandlerInterface;
  *
  * Public on purpose, so errors on /login or after the session expires still
  * arrive. Per-field size caps and the client-side dedupe in the layout's
- * reporter limit flooding. Add an IP and time-window limit if abuse appears.
+ * reporter limit flooding. The day's file stops growing at MAX_DAILY_BYTES,
+ * so a script posting in a loop cannot fill the disk. Add an IP and
+ * time-window limit if abuse appears.
  */
 final class ClientErrorHandler implements RequestHandlerInterface
 {
@@ -28,6 +30,9 @@ final class ClientErrorHandler implements RequestHandlerInterface
     private const int MAX_STACK   = 8000;
     private const int MAX_URL     = 1000;
     private const int MAX_UA      = 500;
+
+    /** Reports are dropped once today's log file reaches this size. */
+    private const int MAX_DAILY_BYTES = 5 * 1024 * 1024;
 
     public function __construct(
         private readonly ResponseFactoryInterface $responses,
@@ -53,6 +58,11 @@ final class ClientErrorHandler implements RequestHandlerInterface
             default   => 'error',
         };
 
+        $logFile = $this->todaysLogFile();
+        if ($this->sizeOf($logFile) >= self::MAX_DAILY_BYTES) {
+            return $this->json(202, '{"received":true}');
+        }
+
         $server = $request->getServerParams();
 
         $context = array_filter([
@@ -68,6 +78,12 @@ final class ClientErrorHandler implements RequestHandlerInterface
         ], fn ($v) => $v !== null && $v !== '');
 
         $this->logger->{$level}($message, $context);
+
+        // The report that takes the file over the limit is the last one
+        // written today, so the notice is written once.
+        if ($this->sizeOf($logFile) >= self::MAX_DAILY_BYTES) {
+            $this->logger->warning('Daily limit reached. Further reports are dropped today.');
+        }
 
         return $this->json(202, '{"received":true}');
     }
@@ -90,8 +106,33 @@ final class ClientErrorHandler implements RequestHandlerInterface
         return is_array($decoded) ? $decoded : [];
     }
 
+    /** The file the logger's rotating handler writes to today. */
+    private function todaysLogFile(): string
+    {
+        return sprintf('%s/%s-%s.log', $this->logger->getLogDir(), $this->logger->getChannel(), date('Y-m-d'));
+    }
+
+    /**
+     * The file's current size, or 0 when it does not exist yet.
+     *
+     * @phpstan-impure The file grows between calls.
+     */
+    private function sizeOf(string $file): int
+    {
+        clearstatcache(true, $file);
+        $size = @filesize($file);
+        return $size === false ? 0 : $size;
+    }
+
+    /**
+     * Reads the session only when the browser sent a session cookie, so an
+     * anonymous report does not start a session and leave a file on disk.
+     */
     private function resolveUserId(): ?int
     {
+        if (!isset($_COOKIE[session_name()])) {
+            return null;
+        }
         $session = new Container('credo');
         return isset($session->userId) ? (int) $session->userId : null;
     }

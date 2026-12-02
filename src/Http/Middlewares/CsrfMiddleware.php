@@ -74,8 +74,13 @@ final class CsrfMiddleware implements MiddlewareInterface
 
         $path = $request->getUri()->getPath();
         $route = RouteContext::fromRequest($request)->getRoute();
+        // Checked before the session is read, so an excluded route does not
+        // start a session.
+        if (in_array($route?->getName(), self::EXCLUDED_ROUTES, true)) {
+            return $handler->handle($request);
+        }
         $expected = (new Container('csrf'))->token;
-        if (in_array($route?->getName(), self::EXCLUDED_ROUTES, true) || !is_string($expected) || $expected === '') {
+        if (!is_string($expected) || $expected === '') {
             return $handler->handle($request);
         }
 
