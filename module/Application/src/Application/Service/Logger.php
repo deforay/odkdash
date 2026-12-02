@@ -78,6 +78,11 @@ final class Logger
         return $this->logDir;
     }
 
+    public function getChannel(): string
+    {
+        return $this->channel;
+    }
+
     private function log(Level $level, string $message, array $context): void
     {
         try {

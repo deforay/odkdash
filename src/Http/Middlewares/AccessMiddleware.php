@@ -48,6 +48,12 @@ use Slim\Routing\RouteContext;
  */
 final class AccessMiddleware implements MiddlewareInterface
 {
+    /**
+     * Public routes that skip the session. The browser error reporter posts
+     * from any page, including the login page, before a session exists.
+     */
+    private const SESSIONLESS_ROUTES = ['client-errors'];
+
     public function __construct(
         private readonly ResponseFactoryInterface $responses,
         private readonly ContainerInterface $services,
@@ -61,6 +67,12 @@ final class AccessMiddleware implements MiddlewareInterface
     {
         $route = RouteContext::fromRequest($request)->getRoute();
         if ($route === null) {
+            return $handler->handle($request);
+        }
+
+        // A sessionless route is public and does not start a session, so an
+        // anonymous request does not leave a session file on disk.
+        if (in_array($route->getName(), self::SESSIONLESS_ROUTES, true)) {
             return $handler->handle($request);
         }
 
