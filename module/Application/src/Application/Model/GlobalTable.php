@@ -77,40 +77,56 @@ class GlobalTable
         $folder = CommonService::buildSafePath(UPLOAD_PATH, ['logo']);
         $fileName = $folder === false ? null : UploadedImage::save($_FILES[$name], $folder, $name . CommonService::generateRandomString(6));
         if ($fileName !== null) {
+            $oldFileName = (string) $this->getGlobalValue($name);
             $this->update(['global_value' => $fileName], ['global_name' => $name]);
+            if ($oldFileName !== '' && $oldFileName !== $fileName) {
+                $this->deleteFile($folder, $oldFileName);
+            }
         }
+    }
+
+    /**
+     * Deletes the file named in the posted field $postField from $folder and
+     * empties the setting $globalName. Does nothing if the field is empty or
+     * the file is not there.
+     */
+    private function removeStoredFile(string $folder, string $postField, string $globalName): void
+    {
+        $postedName = trim((string) ($_POST[$postField] ?? ''));
+        if ($postedName === '') {
+            return;
+        }
+        $safeFolder = CommonService::buildSafePath($folder, []);
+        if ($safeFolder !== false && $this->deleteFile($safeFolder, $postedName)) {
+            $this->update(['global_value' => ''], ['global_name' => $globalName]);
+        }
+    }
+
+    /**
+     * Deletes the file $fileName from $folder. The name is cleaned first, so
+     * it cannot point outside the folder. Returns true if a file was deleted.
+     */
+    private function deleteFile(string $folder, string $fileName): bool
+    {
+        $cleanedFileName = CommonService::cleanFileName($fileName);
+        if ($cleanedFileName === '') {
+            return false;
+        }
+        $filePath = $folder . DIRECTORY_SEPARATOR . $cleanedFileName;
+        return is_file($filePath) && unlink($filePath);
     }
 
     public function updateConfigDetails($params)
     {
         $result = 0;
-        $fileName = preg_replace('/[^a-zA-Z0-9_-]/', '', $_POST['removedLogoImage']);
-        $cleanedFileName = CommonService::cleanFileName($fileName);
-        $cleanedFilePath = CommonService::buildSafePath(UPLOAD_PATH . DIRECTORY_SEPARATOR . "logo" . DIRECTORY_SEPARATOR, []);
-        if (isset($_POST['removedLogoImage']) && trim($_POST['removedLogoImage']) != "" && file_exists($cleanedFilePath . $cleanedFileName)) {
-            unlink($cleanedFilePath . $cleanedFileName);
-            $this->update(array('global_value' => ''), array('global_name' => 'logo'));
-        }
-
+        $logoFolder = UPLOAD_PATH . DIRECTORY_SEPARATOR . 'logo';
+        $this->removeStoredFile($logoFolder, 'removedLogoImage', 'logo');
         $this->saveLogo('logo');
 
-        $fileName =$_POST['removedAdditionalLogoImage'];
-        $cleanedFileName = CommonService::cleanFileName($fileName);
-
-        if (isset($_POST['removedAdditionalLogoImage']) && trim($_POST['removedAdditionalLogoImage']) != "" && file_exists($cleanedFilePath.DIRECTORY_SEPARATOR.$cleanedFileName)) {
-            unlink($cleanedFilePath.DIRECTORY_SEPARATOR.$cleanedFileName);
-            $this->update(array('global_value' => ''), array('global_name' => 'additional_logo'));
-        }
-
+        $this->removeStoredFile($logoFolder, 'removedAdditionalLogoImage', 'additional_logo');
         $this->saveLogo('additional_logo');
 
-        $fileName = preg_replace('/[^a-zA-Z0-9_-]/', '', $_POST['removedTempFile']);
-        $cleanedFileName = CommonService::cleanFileName($fileName);
-        $cleanedFilePath = CommonService::buildSafePath(CommonService::privateUploadFolder('template') . DIRECTORY_SEPARATOR, []);
-        if (isset($_POST['removedTempFile']) && trim($_POST['removedTempFile']) != "" && file_exists($cleanedFilePath . $cleanedFileName)) {
-            unlink($cleanedFilePath . $cleanedFileName);
-            $this->update(array('global_value' => ''), array('global_name' => 'template_file'));
-        }
+        $this->removeStoredFile(CommonService::privateUploadFolder('template'), 'removedTempFile', 'template_file');
 
         if (isset($_FILES['template_file']['name']) && $_FILES['template_file']['name'] != "") {
             $extension = strtolower(pathinfo($_FILES['template_file']['name'], PATHINFO_EXTENSION));
@@ -122,7 +138,7 @@ class GlobalTable
         }
         $out = '';
         foreach ($params as $fieldName => $fieldValue) {
-            if ($fieldName != 'removedLogoImage' && $fieldName != 'web_version' && $fieldName != 'removedTempFile') {
+            if (!in_array($fieldName, ['removedLogoImage', 'removedAdditionalLogoImage', 'removedTempFile', 'web_version'], true)) {
                 $result = $this->update(array('global_value' => $fieldValue), array('global_name' => $fieldName));
             } elseif ($fieldName == 'web_version') {
                 foreach ($fieldValue as $ver) {
