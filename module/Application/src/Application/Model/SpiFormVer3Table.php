@@ -1,19 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
+namespace App\Db;
 namespace Application\Model;
 
 use Doctrine\DBAL\Connection;
-
 use App\Audit\AuditScore;
-use App\Db\DataTables;
 use Application\Session\Container;
 use Application\Model\GlobalTable;
 use Application\Model\EventLogTable;
 use Application\Service\CommonService;
 use Application\Model\SpiRtFacilitiesTable;
-
-
-
+use App\Db\DataTables;
 
 
 /**
@@ -24,6 +23,13 @@ use Application\Model\SpiRtFacilitiesTable;
 class SpiFormVer3Table
 {
     private const string TABLE = 'spi_form_v_3';
+    private \Doctrine\DBAL\Connection $db;
+
+    public function __construct(Connection $db)
+    {
+        $this->db = $db;
+    }
+
 
     /**
      * The user's location mapping as SQL on an audit query aliased spiv3.
@@ -301,13 +307,6 @@ class SpiFormVer3Table
         $values = [trim((string) $id)];
         $join = self::addUserScope($where, $values);
         return $this->db->fetchOne('SELECT spiv3.id FROM spi_form_v_3 AS spiv3' . $join . self::whereSql($where), $values) !== false;
-    }
-
-    private readonly \Doctrine\DBAL\Connection $db;
-
-    public function __construct(Connection $db)
-    {
-        $this->db = $db;
     }
 
     /**
@@ -1032,6 +1031,8 @@ class SpiFormVer3Table
         }
 
         $sql = $select . self::whereSql($where);
+        
+        $countSql = $sql;
         $order = DataTables::order($orderColumns, $parameters);
         if ($order !== '') {
             $sql .= ' ORDER BY ' . $order;
@@ -1040,8 +1041,8 @@ class SpiFormVer3Table
         $queryContainer->exportAllDataQuery = ['sql' => $sql, 'values' => $values];
 
         $rResult = $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values);
-        $iFilteredTotal = $this->db->executeQuery($sql, $values)->rowCount();
-        $iTotal = $this->db->executeQuery($select . self::whereSql($tWhere), $tValues)->rowCount();
+        $iFilteredTotal = DataTables::count($this->db, $countSql, $values);
+        $iTotal = DataTables::count($this->db, $select . self::whereSql($tWhere), $tValues);
         $output = array(
             "sEcho" => (int) $parameters['sEcho'],
             "iTotalRecords" => $iTotal,
@@ -1169,14 +1170,15 @@ class SpiFormVer3Table
             array_push($values, ...$searchValues);
         }
         $sql = $select . self::whereSql($where);
+        $countSql = $sql;
         $order = DataTables::order($orderColumns, $parameters);
         if ($order !== '') {
             $sql .= ' ORDER BY ' . $order;
         }
 
         $rResult = $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values);
-        $iFilteredTotal = $this->db->executeQuery($sql, $values)->rowCount();
-        $iTotal = $this->db->executeQuery($select . self::whereSql($tWhere), $tValues)->rowCount();
+        $iFilteredTotal = DataTables::count($this->db, $countSql, $values);
+        $iTotal = DataTables::count($this->db, $select . self::whereSql($tWhere), $tValues);
         $output = array(
             "sEcho" => (int) $parameters['sEcho'],
             "iTotalRecords" => $iTotal,
@@ -1468,6 +1470,7 @@ class SpiFormVer3Table
         }
 
         $sql = $select . self::whereSql($where);
+        $countSql = $sql;
         $order = DataTables::order($orderColumns, $parameters);
         if ($order !== '') {
             $sql .= ' ORDER BY ' . $order;
@@ -1476,8 +1479,8 @@ class SpiFormVer3Table
         $queryContainer->exportQuery = ['sql' => $sql, 'values' => $values];
 
         $rResult = $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values);
-        $iFilteredTotal = $this->db->executeQuery($sql, $values)->rowCount();
-        $iTotal = $this->db->executeQuery($select . self::whereSql($tWhere), $tValues)->rowCount();
+        $iFilteredTotal = DataTables::count($this->db, $countSql, $values);
+        $iTotal = DataTables::count($this->db, $select . self::whereSql($tWhere), $tValues);
         $output = array(
             "sEcho" => (int) $parameters['sEcho'],
             "iTotalRecords" => $iTotal,
@@ -1553,7 +1556,7 @@ class SpiFormVer3Table
                         );
                     }
                 }
-                $summationData = json_encode($summationData, true);
+                $summationData = json_encode($summationData, JSON_HEX_TAG);
             }
             if ($params['province'] == 'other' && trim($params['provinceTextBox']) != '') {
                 $params['province'] = $params['provinceTextBox'];
@@ -1860,14 +1863,15 @@ class SpiFormVer3Table
         $sql = 'SELECT spiv3.id AS id, spiv3.facilityid AS facilityid, spiv3.facilityname AS facilityname, spiv3.testingpointname AS testingpointname,'
             . ' spiv3.testingpointtype AS testingpointtype, spiv3.assesmentofaudit AS assesmentofaudit, spiv3.AUDIT_SCORE_PERCANTAGE AS AUDIT_SCORE_PERCANTAGE'
             . $from . self::whereSql($where);
+        $countSql = $sql;
         $order = DataTables::order($orderColumns, $parameters);
         if ($order !== '') {
             $sql .= ' ORDER BY ' . $order;
         }
 
         $rResult = $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values);
-        $iFilteredTotal = $this->db->executeQuery($sql, $values)->rowCount();
-        $iTotal = $this->db->executeQuery('SELECT spiv3.*' . $from . self::whereSql($tWhere), $tValues)->rowCount();
+        $iFilteredTotal = DataTables::count($this->db, $countSql, $values);
+        $iTotal = DataTables::count($this->db, 'SELECT spiv3.*' . $from . self::whereSql($tWhere), $tValues);
         $output = array(
             "sEcho" => (int) $parameters['sEcho'],
             "iTotalRecords" => $iTotal,
@@ -1970,14 +1974,15 @@ class SpiFormVer3Table
             array_push($values, ...$searchValues);
         }
         $sql = $select . self::whereSql($where);
+        $countSql = $sql;
         $order = DataTables::order($orderColumns, $parameters);
         if ($order !== '') {
             $sql .= ' ORDER BY ' . $order;
         }
 
         $rResult = $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values);
-        $iFilteredTotal = $this->db->executeQuery($sql, $values)->rowCount();
-        $iTotal = $this->db->executeQuery($select . self::whereSql($tWhere), $tValues)->rowCount();
+        $iFilteredTotal = DataTables::count($this->db, $countSql, $values);
+        $iTotal = DataTables::count($this->db, $select . self::whereSql($tWhere), $tValues);
         $output = array(
             "sEcho" => (int) $parameters['sEcho'],
             "iTotalRecords" => $iTotal,

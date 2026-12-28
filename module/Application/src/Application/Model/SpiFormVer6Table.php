@@ -1,9 +1,9 @@
 <?php
 
+namespace App\Db;
 namespace Application\Model;
 
 use Doctrine\DBAL\Connection;
-
 use App\Audit\AuditScore;
 use App\Db\DataTables;
 use Application\Session\Container;
@@ -24,7 +24,7 @@ class SpiFormVer6Table
 {
     private const string TABLE = 'spi_form_v_6';
 
-    private readonly \Doctrine\DBAL\Connection $db;
+    private \Doctrine\DBAL\Connection $db;
 
     /** $translator is optional: only the lists render text, and they get the container's. */
     public function __construct(Connection $db, private readonly ?Translator $translator = null)
@@ -1508,8 +1508,10 @@ class SpiFormVer6Table
         [$filterColumns, $filterJoin] = self::addFacilityFilters($parameters, true, $where, $values);
         self::addViewDataDates($parameters, $where, $values);
         $from = 'SELECT ' . $columns . $mappingColumns . $filterColumns . ' FROM spi_form_v_6 AS spiv6' . $mappingJoin . $filterJoin;
-        $total = $from . ($where === [] ? '' : ' WHERE ' . implode(' AND ', $where)) . $group;
         $tValues = $values;
+        // The count needs no facility columns, and two of them can share a name.
+        $countFrom = 'SELECT ' . $columns . ' FROM spi_form_v_6 AS spiv6' . $mappingJoin . $filterJoin;
+        $countTotal = $countFrom . ($where === [] ? '' : ' WHERE ' . implode(' AND ', $where)) . $group;
 
         [$search, $searchValues] = DataTables::search($aColumns, $parameters);
         if ($search !== '') {
@@ -1517,14 +1519,16 @@ class SpiFormVer6Table
             array_push($values, ...$searchValues);
         }
         $sql = $from . ($where === [] ? '' : ' WHERE ' . implode(' AND ', $where)) . $group;
+        // Counted without ORDER BY and LIMIT.
+        $countSql = $countFrom . ($where === [] ? '' : ' WHERE ' . implode(' AND ', $where)) . $group;
         $order = DataTables::order($orderColumns, $parameters);
         if ($order !== '') {
             $sql .= ' ORDER BY ' . $order;
         }
         return [
             $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values),
-            $this->db->executeQuery($sql, $values)->rowCount(),
-            $this->db->executeQuery($total, $tValues)->rowCount(),
+            DataTables::count($this->db, $countSql, $values),
+            DataTables::count($this->db, $countTotal, $tValues),
         ];
     }
 
@@ -1593,6 +1597,8 @@ class SpiFormVer6Table
         }
 
         $sql = 'SELECT spiv6.*' . $columns . $from . ' WHERE ' . implode(' AND ', $where);
+        // Counted without ORDER BY and LIMIT.
+        $countSql = 'SELECT spiv6.id' . $from . ' WHERE ' . implode(' AND ', $where);
         $order = DataTables::order($orderColumns, $parameters);
         if ($order !== '') {
             $sql .= ' ORDER BY ' . $order;
@@ -1601,8 +1607,8 @@ class SpiFormVer6Table
         $queryContainer->exportAllDataQueryV6 = ['sql' => $sql, 'values' => $values];
 
         $rResult = $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values);
-        $iFilteredTotal = $this->db->executeQuery($sql, $values)->rowCount();
-        $iTotal = $this->db->executeQuery('SELECT spiv6.*' . $columns . $from . ' WHERE ' . implode(' AND ', $tWhere), $tValues)->rowCount();
+        $iFilteredTotal = DataTables::count($this->db, $countSql, $values);
+        $iTotal = DataTables::count($this->db, 'SELECT spiv6.id' . $from . ' WHERE ' . implode(' AND ', $tWhere), $tValues);
         $output = array(
             "sEcho" => (int) $parameters['sEcho'],
             "iTotalRecords" => $iTotal,
@@ -2164,6 +2170,8 @@ class SpiFormVer6Table
             array_push($values, ...$searchValues);
         }
         $sql = $from . ' WHERE ' . implode(' AND ', $where);
+        // Counted without ORDER BY and LIMIT.
+        $countSql = 'SELECT spiv6.id FROM spi_form_v_6 AS spiv6' . $joins . ' WHERE ' . implode(' AND ', $where);
         $order = DataTables::order($orderColumns, $parameters);
         if ($order !== '') {
             $sql .= ' ORDER BY ' . $order;
@@ -2172,8 +2180,8 @@ class SpiFormVer6Table
         $queryContainer->exportQueryV6 = ['sql' => $sql, 'values' => $values];
 
         $rResult = $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values);
-        $iFilteredTotal = $this->db->executeQuery($sql, $values)->rowCount();
-        $iTotal = $this->db->executeQuery($from . ' WHERE ' . implode(' AND ', $tWhere), $tValues)->rowCount();
+        $iFilteredTotal = DataTables::count($this->db, $countSql, $values);
+        $iTotal = DataTables::count($this->db, 'SELECT spiv6.id FROM spi_form_v_6 AS spiv6' . $joins . ' WHERE ' . implode(' AND ', $tWhere), $tValues);
         $output = array(
             "sEcho" => (int) $parameters['sEcho'],
             "iTotalRecords" => $iTotal,
@@ -2262,7 +2270,7 @@ class SpiFormVer6Table
                         );
                     }
                 }
-                $summationData = json_encode($summationData, true);
+                $summationData = json_encode($summationData, JSON_HEX_TAG);
                 // \Zend\Debug\Debug::dump($summationData);die;
             }
 

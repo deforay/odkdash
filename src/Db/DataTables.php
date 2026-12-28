@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Db;
 
+use Doctrine\DBAL\Connection;
+
 /**
  * The search, sort and page of a DataTables list request, as SQL with bound
  * values. $columns lists the SQL of each column the table shows, in order.
@@ -89,5 +91,15 @@ final class DataTables
             return $column;
         }
         return '`' . str_replace('.', '`.`', $column) . '`';
+    }
+
+    /**
+     * The number of rows $sql returns, run with the same bound values.
+     *
+     * @param list<string> $values
+     */
+    public static function count(Connection $db, string $sql, array $values = []): int
+    {
+        return (int) $db->fetchOne("SELECT COUNT(*) FROM ($sql) AS t", $values);
     }
 }
