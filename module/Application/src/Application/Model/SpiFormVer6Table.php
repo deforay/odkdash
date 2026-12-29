@@ -159,7 +159,7 @@ class SpiFormVer6Table
             $data['client_recent_RTRI_PQ'] = $submissionData['TESTSITE']['client_recent_RTRI_PQ'];
             $data['name_auditor_lead'] = $submissionData['TESTSITE']['name_auditor_lead'];
             $data['name_auditor2'] = $submissionData['TESTSITE']['nameOfAuditor2'];
-            $data['info4'] = $submissionData['SPIRRT']['info4'];
+            $data['info4'] = $submissionData['SPIRRT']['info4'] ?? null;
             $data['INSTANCE'] = $submissionData['TESTSITE']['INSTANCE'];
 
 
