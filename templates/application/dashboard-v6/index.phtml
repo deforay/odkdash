@@ -1291,7 +1291,7 @@ $userMappingType = $sessionLogin->userMappingType;
 
 			$barData[] = "{ y : " . round((float) ($row['AUDIT_SCORE_PERCENTAGE']), 2) . ", color : '" . $color . "' }";
 			//$volumeData[] = (isset($row['avgMonthTesting']) ? $row['avgMonthTesting'] : 0);
-			$labNameData[] = ("'" . addslashes(\Application\Service\CommonService::escapeHtml($row['facilityname'])) . "'");
+			$labNameData[] = \Application\Service\CommonService::jsonEncode(\Application\Service\CommonService::escapeHtml($row['facilityname']));
 			//$labNameData[] = ("'Date : " . $this->humanReadableDateFormat($row['assesmentofaudit']) . "<br>' + ' ' + 'Facility Name : " . addslashes($row['facilityname']) . " <br> Testing Point Name : " . "<br>'");
 			$counter++;
 		}
@@ -1783,7 +1783,7 @@ $userMappingType = $sessionLogin->userMappingType;
 			$levelData[] = "{ y : " . $level . ", color : '" . $color . "' }";
 			// $volumeData[] = (isset($row['avgMonthTesting']) ? $row['avgMonthTesting'] : 0);
 			// $testerData[] = (isset($row['NumberofTester']) ? $row['NumberofTester'] : 0);
-			$labNameData[] = ("'" . addslashes($this->translate('Date')) . ' : ' . $this->humanReadableDateFormat($row['assesmentofaudit']) . "<br>' + ' ' + '" . addslashes($this->translate('Facility Name')) . ' : ' . addslashes(\Application\Service\CommonService::escapeHtml($row['facilityname'])) . ' <br> ' . addslashes($this->translate('Testing Point Name')) . ' : ' . "<br>'");
+			$labNameData[] = \Application\Service\CommonService::jsonEncode($this->translate('Date') . ' : ' . $this->humanReadableDateFormat($row['assesmentofaudit']) . '<br> ' . $this->translate('Facility Name') . ' : ' . \Application\Service\CommonService::escapeHtml($row['facilityname']) . ' <br> ' . $this->translate('Testing Point Name') . ' : ' . '<br>');
 			$counter++;
 		}
 
@@ -1814,7 +1814,7 @@ $userMappingType = $sessionLogin->userMappingType;
 			$highVolumeLevelData[] = "{ y : " . $level . ", color : '" . $color . "' }";
 			$highVolumeData[] = (isset($row['client_tested_HIV_PM']) ? $row['client_tested_HIV_PM'] : 0);
 			$highVolumeTesterData[] = (isset($row['NumberofTester']) ? $row['NumberofTester'] : 0);
-			$highVolumeLabNameData[] = addslashes(\Application\Service\CommonService::escapeHtml($row['facilityname']));
+			$highVolumeLabNameData[] = \Application\Service\CommonService::jsonEncode(\Application\Service\CommonService::escapeHtml($row['facilityname']));
 			$counter++;
 		}
 
@@ -1834,7 +1834,7 @@ $userMappingType = $sessionLogin->userMappingType;
 				text: ''
 			},
 			xAxis: [{
-				categories: [<?php echo "'" . implode("','", $highVolumeLabNameData) . "'"; ?>],
+				categories: [<?php echo implode(",", $highVolumeLabNameData); ?>],
 				crosshair: true,
 				labels: {
 					enabled: true

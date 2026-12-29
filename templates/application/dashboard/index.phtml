@@ -966,7 +966,7 @@ $config = $this->GlobalConfigHelper();
 
 			$barData[] = "{ y : " . round($percentage, 2) . ", color : '" . $color . "' }";
 			$volumeData[] = (isset($row['avgMonthTesting']) ? $row['avgMonthTesting'] : 0);
-			$labNameData[] = ("'" . addslashes($this->translate('Date')) . ' : ' . $this->humanReadableDateFormat($row['assesmentofaudit']) . "<br>' + ' ' + '" . addslashes($this->translate('Facility Name')) . ' : ' . addslashes(\Application\Service\CommonService::escapeHtml($row['facilityname'])) . ' <br> ' . addslashes($this->translate('Testing Point Name')) . ' : ' . addslashes(\Application\Service\CommonService::escapeHtml($row['testingpointname'])) . "<br>'");
+			$labNameData[] = \Application\Service\CommonService::jsonEncode($this->translate('Date') . ' : ' . $this->humanReadableDateFormat($row['assesmentofaudit']) . '<br> ' . $this->translate('Facility Name') . ' : ' . \Application\Service\CommonService::escapeHtml($row['facilityname']) . ' <br> ' . $this->translate('Testing Point Name') . ' : ' . \Application\Service\CommonService::escapeHtml($row['testingpointname']) . '<br>');
 			$counter++;
 		}
 		?>
@@ -1377,7 +1377,7 @@ $config = $this->GlobalConfigHelper();
 			$levelData[] = "{ y : " . $level . ", color : '" . $color . "' }";
 			$volumeData[] = (isset($row['avgMonthTesting']) ? $row['avgMonthTesting'] : 0);
 			$testerData[] = (isset($row['NumberofTester']) ? $row['NumberofTester'] : 0);
-			$labNameData[] = ("'" . addslashes($this->translate('Date')) . ' : ' . $this->humanReadableDateFormat($row['assesmentofaudit']) . "<br>' + ' ' + '" . addslashes($this->translate('Facility Name')) . ' : ' . addslashes(\Application\Service\CommonService::escapeHtml($row['facilityname'])) . ' <br> ' . addslashes($this->translate('Testing Point Name')) . ' : ' . addslashes(\Application\Service\CommonService::escapeHtml($row['testingpointname'])) . "<br>'");
+			$labNameData[] = \Application\Service\CommonService::jsonEncode($this->translate('Date') . ' : ' . $this->humanReadableDateFormat($row['assesmentofaudit']) . '<br> ' . $this->translate('Facility Name') . ' : ' . \Application\Service\CommonService::escapeHtml($row['facilityname']) . ' <br> ' . $this->translate('Testing Point Name') . ' : ' . \Application\Service\CommonService::escapeHtml($row['testingpointname']) . '<br>');
 			$counter++;
 		}
 		?>
