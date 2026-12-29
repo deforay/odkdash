@@ -131,11 +131,16 @@ $editAction = '{"className":"center details-control","orderable":false},{"classN
     });
   });
 
+  // A box that was never selected leaves the selection of the other pages as it is.
+  function unselect(box) {
+    selectedData = selectedData.filter(function (value) { return value !== box.value; });
+    selectedDataId = selectedDataId.filter(function (id) { return id !== box.id; });
+  }
+
   function checkAllValidateData() {
     $(".checkSpiv3Data").each(function() {
       $(this).prop('checked', false);
-      selectedData.splice($.inArray(this.value, selectedData), 1);
-      selectedDataId.splice($.inArray(this.id, selectedDataId), 1);
+      unselect(this);
     });
     if ($("#checkAllValidateData").is(':checked')) {
       $(".checkSpiv3Data").each(function() {
@@ -146,8 +151,7 @@ $editAction = '{"className":"center details-control","orderable":false},{"classN
     } else {
       $(".checkSpiv3Data").each(function() {
         $(this).prop('checked', false);
-        selectedData.splice($.inArray(this.value, selectedData), 1);
-        selectedDataId.splice($.inArray(this.id, selectedDataId), 1);
+        unselect(this);
       });
     }
     $("#checkedValidateSpiv3Data").val(selectedData.join());
@@ -165,8 +169,7 @@ $editAction = '{"className":"center details-control","orderable":false},{"classN
         selectedDataId.push(obj.id);
       }
     } else {
-      selectedData.splice($.inArray(obj.value, selectedData), 1);
-      selectedDataId.splice($.inArray(obj.id, selectedDataId), 1);
+      unselect(obj);
       $("#checkAllValidateData").prop("checked", false);
     }
     $("#checkedValidateSpiv3Data").val(selectedData.join());
