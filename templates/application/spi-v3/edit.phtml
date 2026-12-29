@@ -1747,8 +1747,8 @@
       rl = document.getElementById("correctiveActionTable").rows.length - 1;
       b.innerHTML = '<input type="text" class="form-control" id="sectionNo' + rowCount + '" name="sectionNo[]" /><input type="hidden" name="rowId[]" class="form-control" value="' + rowCount + '">';
       c.innerHTML = '<input type="text" class="form-control" id="deficiency' + rowCount + '" name="deficiency[]" />';
-      d.innerHTML = '<input type="radio" class="isRequired" name="correction' + rowCount + '" value="Immediate" title="<?= $this->translate('Please select the corrective action'); ?>">';
-      e.innerHTML = '<input type="radio" class="isRequired" name="correction' + rowCount + '" value="Followup" title="<?= $this->translate('Please select the corrective action'); ?>">';
+      d.innerHTML = '<input type="radio" class="isRequired" name="correction' + rowCount + '" value="Immediate" title="' + <?= \Application\Service\CommonService::jsonEncode($this->escapeHtmlAttr($this->translate('Please select the corrective action'))); ?> + '">';
+      e.innerHTML = '<input type="radio" class="isRequired" name="correction' + rowCount + '" value="Followup" title="' + <?= \Application\Service\CommonService::jsonEncode($this->escapeHtmlAttr($this->translate('Please select the corrective action'))); ?> + '">';
       f.innerHTML = '<textarea class="form-control" name="auditorComment[]"></textarea>';
       g.innerHTML = '<textarea class="form-control" name="action[]"></textarea>';
       h.innerHTML = '<input type="text" name="timeline[]" class="form-control">';

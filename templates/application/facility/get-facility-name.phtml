@@ -129,7 +129,7 @@
 </div>
 <script>
     $(document).ready(function() {
-        $('#upFaciltyName').mentat({ width: '100%', placeholder: '<?= $this->translate('Please select facility name'); ?>' });
+        $('#upFaciltyName').mentat({ width: '100%', placeholder: <?= \Application\Service\CommonService::jsonEncode($this->translate('Please select facility name')); ?> });
     });
 
     function updateFacilityName() {

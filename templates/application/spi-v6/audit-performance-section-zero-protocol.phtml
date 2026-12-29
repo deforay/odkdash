@@ -36,7 +36,7 @@
             },
 
             title: {
-                text: '<?= $this->translate('Audit Performance D0'); ?>',
+                text: <?= \Application\Service\CommonService::jsonEncode($this->translate('Audit Performance D0')); ?>,
                 //x: -80
             },
 

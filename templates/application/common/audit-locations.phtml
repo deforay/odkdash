@@ -102,7 +102,7 @@ $isV6 = preg_match("/v6/i", $web_version);
 			function(data) {
 				$("#auditRndNoLocations").html(data);
 				//$("#hiddenAuditRndNoLocations").html(data);
-				$('#auditRndNoLocations').mentat({ width: '100%', placeholder: '<?= $this->translate('Please select one or more audit round(s)'); ?>' });
+				$('#auditRndNoLocations').mentat({ width: '100%', placeholder: <?= \Application\Service\CommonService::jsonEncode($this->translate('Please select one or more audit round(s)')); ?> });
 
 				// let x = [];
 				// var __OBJECTS = [];
