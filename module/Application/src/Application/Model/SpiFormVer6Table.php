@@ -896,13 +896,7 @@ class SpiFormVer6Table
         self::addRoundNumbers($params, $where, $values);
         self::addAuditRound($params, $where, $values);
         self::addDateRange($params, $where, $values);
-        if (isset($params['testPoint']) && trim($params['testPoint']) != '') {
-            if (strtolower(trim($params['testPoint'])) != 'other') {
-                self::addEquals('spiv6.testingpointtype', $params['testPoint'], $where, $values);
-            } else {
-                self::addEquals('spiv6.testingpointtype_other', $params['testPointName'] ?? '', $where, $values);
-            }
-        }
+        self::addTestingPoint($params, $where, $values);
         self::addLevelAndAffiliation($params, $where, $values);
         self::addScoreLevel($params, $where);
         self::addTokenRule($loginContainer, $where, $values);
@@ -988,14 +982,7 @@ class SpiFormVer6Table
         $values = [$startDate, $endDate, $startDate, $startDate, $endDate, $startDate];
         self::addTokenRule($loginContainer, $where, $values);
         self::addAuditRound($params, $where, $values);
-        if (isset($params['testPoint']) && trim($params['testPoint']) != '') {
-            self::addEquals('spiv6.testingpointtype', $params['testPoint'], $where, $values);
-            if (strtolower(trim($params['testPoint'])) != 'other') {
-                self::addEquals('spiv6.testingpointname', $params['testPointName'] ?? '', $where, $values);
-            } else {
-                self::addEquals('spiv6.testingpointtype_other', $params['testPointName'] ?? '', $where, $values);
-            }
-        }
+        self::addTestingPoint($params, $where, $values);
         self::addLevelAndAffiliation($params, $where, $values);
         [$mappingColumns, $mappingJoin] = self::addInlineMapping($loginContainer, $where, $values, 'fm');
         [$filterColumns, $filterJoin] = self::addFacilityFilters($params, false, $where, $values);
@@ -1063,14 +1050,7 @@ class SpiFormVer6Table
         self::addTokenRule($loginContainer, $where, $values);
         self::addDateRange($params, $where, $values);
         self::addAuditRound($params, $where, $values);
-        if (isset($params['testPoint']) && trim($params['testPoint']) != '') {
-            self::addEquals('spiv6.testingpointtype', $params['testPoint'], $where, $values);
-            if (strtolower(trim($params['testPoint'])) != 'other') {
-                self::addEquals('spiv6.testingpointname', $params['testPointName'] ?? '', $where, $values);
-            } else {
-                self::addEquals('spiv6.testingpointtype_other', $params['testPointName'] ?? '', $where, $values);
-            }
-        }
+        self::addTestingPoint($params, $where, $values);
         self::addLevelAndAffiliation($params, $where, $values);
         [$mappingColumns, $mappingJoin] = self::addInlineMapping($loginContainer, $where, $values, 'fm');
         [$filterColumns, $filterJoin] = self::addFacilityFilters($params, true, $where, $values);
@@ -1249,7 +1229,33 @@ class SpiFormVer6Table
         return [$select, $joins];
     }
 
-    /** The builder's [column => value]: IS NULL for null, IN for an array, = for anything else. */
+    /**
+     * The testing point filter: the type, and for the type "other" the name
+     * the user picked. The name list of any other type holds only the type.
+     * A saved value can start with a space, so both compare untrimmed.
+     *
+     * @param list<string> $where
+     * @param list<mixed> $values
+     */
+    private static function addTestingPoint($params, array &$where, array &$values): void
+    {
+        $type = (string) ($params['testPoint'] ?? '');
+        if (trim($type) === '') {
+            return;
+        }
+        self::addEquals('spiv6.testingpointtype', $type, $where, $values);
+        $name = (string) ($params['testPointName'] ?? '');
+        if (trim($name) !== '' && strtolower(trim($type)) === 'other') {
+            self::addEquals('spiv6.testingpointtype_other', $name, $where, $values);
+        }
+    }
+
+    /**
+     * The builder's [column => value]: IS NULL for null, IN for an array, = for anything else.
+     *
+     * @param list<string> $where
+     * @param list<mixed> $values
+     */
     private static function addEquals(string $column, mixed $value, array &$where, array &$values): void
     {
         if ($value === null) {
@@ -1392,13 +1398,7 @@ class SpiFormVer6Table
         self::addTokenRule($loginContainer, $where, $values);
         self::addDateRange($params, $where, $values);
         self::addAuditRound($params, $where, $values);
-        if (isset($params['testPoint']) && trim($params['testPoint']) != '') {
-            if (strtolower(trim($params['testPoint'])) == 'other') {
-                self::addEquals('spiv6.testingpointtype_other', $params['testPointName'] ?? '', $where, $values);
-            } else {
-                self::addEquals('spiv6.testingpointtype', $params['testPoint'], $where, $values);
-            }
-        }
+        self::addTestingPoint($params, $where, $values);
         self::addLevelAndAffiliation($params, $where, $values);
         self::addScoreLevel($params, $where);
         [$mappingColumns, $mappingJoin] = self::addInlineMapping($loginContainer, $where, $values, 'fm');
@@ -1451,16 +1451,7 @@ class SpiFormVer6Table
         if ($parameters['source'] == 'apl180') {
             $where[] = "(`assesmentofaudit` BETWEEN CURDATE() - INTERVAL 180 DAY AND CURDATE())";
         }
-        if (isset($parameters['testPoint']) && trim($parameters['testPoint']) != '') {
-            self::addEquals('spiv6.testingpointtype', $parameters['testPoint'], $where, $values);
-            if (isset($parameters['testPointName']) && trim($parameters['testPointName']) != '') {
-                if (strtolower(trim($parameters['testPoint'])) != 'other') {
-                    self::addEquals('spiv6.testingpointname', $parameters['testPointName'], $where, $values);
-                } else {
-                    self::addEquals('spiv6.testingpointtype_other', $parameters['testPointName'], $where, $values);
-                }
-            }
-        }
+        self::addTestingPoint($parameters, $where, $values);
         self::addAuditRound($parameters, $where, $values);
         self::addScoreLevel($parameters, $where);
         if (isset($parameters['level']) && $parameters['level'] != '') {
@@ -1563,13 +1554,7 @@ class SpiFormVer6Table
         $values = [];
         self::addAuditRound($parameters, $where, $values);
         self::addDateRange($parameters, $where, $values);
-        if (isset($parameters['testPoint']) && trim($parameters['testPoint']) != '') {
-            if (strtolower(trim($parameters['testPoint'])) != 'other') {
-                self::addEquals('spiv6.testingpointtype', $parameters['testPoint'], $where, $values);
-            } else {
-                self::addEquals('spiv6.testingpointtype_other', $parameters['testPointName'] ?? '', $where, $values);
-            }
-        }
+        self::addTestingPoint($parameters, $where, $values);
         if (isset($parameters['affiliation']) && $parameters['affiliation'] != '') {
             self::addEquals('spiv6.affiliation', $parameters['affiliation'], $where, $values);
         }
@@ -1983,14 +1968,7 @@ class SpiFormVer6Table
         self::addTokenRule($loginContainer, $where, $values);
         self::addDateRange($params, $where, $values);
         self::addAuditRound($params, $where, $values);
-        if (isset($params['testPoint']) && trim($params['testPoint']) != '') {
-            self::addEquals('spiv6.testingpointtype', $params['testPoint'], $where, $values);
-            if (strtolower(trim($params['testPoint'])) != 'other') {
-                self::addEquals('spiv6.testingpointname', $params['testPointName'] ?? '', $where, $values);
-            } else {
-                self::addEquals('spiv6.testingpointtype_other', $params['testPointName'] ?? '', $where, $values);
-            }
-        }
+        self::addTestingPoint($params, $where, $values);
         self::addLevelAndAffiliation($params, $where, $values);
         [$mappingColumns, $mappingJoin] = self::addInlineMapping($loginContainer, $where, $values, 'fm');
         [$filterColumns, $filterJoin] = self::addFacilityFilters($params, true, $where, $values);
@@ -2141,13 +2119,7 @@ class SpiFormVer6Table
         $values = [];
         self::addAuditRound($parameters, $where, $values);
         self::addDateRange($parameters, $where, $values);
-        if (isset($parameters['testPoint']) && trim($parameters['testPoint']) != '') {
-            if (strtolower(trim($parameters['testPoint'])) != 'other') {
-                self::addEquals('spiv6.testingpointtype', $parameters['testPoint'], $where, $values);
-            } else {
-                self::addEquals('spiv6.testingpointtype_other', $parameters['testPointName'] ?? '', $where, $values);
-            }
-        }
+        self::addTestingPoint($parameters, $where, $values);
         if (isset($parameters['affiliation']) && $parameters['affiliation'] != '') {
             self::addEquals('spiv6.affiliation', $parameters['affiliation'], $where, $values);
         }
@@ -2222,14 +2194,7 @@ class SpiFormVer6Table
         self::addTokenRule($loginContainer, $where, $values);
         self::addDateRange($params, $where, $values);
         self::addAuditRound($params, $where, $values);
-        if (isset($params['testPoint']) && trim($params['testPoint']) != '') {
-            self::addEquals('spiv6.testingpointtype', $params['testPoint'], $where, $values);
-            if (strtolower(trim($params['testPoint'])) != 'other') {
-                self::addEquals('spiv6.testingpointname', $params['testPointName'] ?? '', $where, $values);
-            } else {
-                self::addEquals('spiv6.testingpointtype_other', $params['testPointName'] ?? '', $where, $values);
-            }
-        }
+        self::addTestingPoint($params, $where, $values);
         self::addLevelAndAffiliation($params, $where, $values);
         [$mappingColumns, $mappingJoin] = self::addInlineMapping($loginContainer, $where, $values, 'fm');
         [$filterColumns, $filterJoin] = self::addFacilityFilters($params, true, $where, $values);
@@ -3024,24 +2989,35 @@ class SpiFormVer6Table
 
     public function fetchAllTestingPointTypeV6()
     {
-        return $this->db->fetchAllAssociative(
-            'SELECT DISTINCT(testingpointtype) AS testingPointType FROM spi_form_v_6 GROUP BY testingpointtype ORDER BY testingpointtype ASC'
-        );
+        return $this->testingPoints('testingpointtype', 'testingPointType', [], []);
     }
 
     public function fetchTestingPointTypeNamesByTypeV6($params)
     {
-        if (!isset($params['testingPointType']) || trim($params['testingPointType']) == '') {
+        $type = (string) ($params['testingPointType'] ?? '');
+        if (trim($type) === '') {
             return [];
         }
-        if (strtolower(trim((string) $params['testingPointType'])) == 'other') {
-            return $this->db->fetchAllAssociative(
-                'SELECT DISTINCT(testingpointtype_other) AS testingpointName FROM spi_form_v_6 WHERE testingpointtype_other IS NOT NULL'
-            );
-        }
+        $column = strtolower(trim($type)) === 'other' ? 'testingpointtype_other' : 'testingpointtype';
+        return $this->testingPoints($column, 'testingpointName', ['spiv6.testingpointtype = ?'], [$type]);
+    }
+
+    /**
+     * The different values of a testing point column, in the audits the user sees.
+     *
+     * @param list<string> $where
+     * @param list<mixed> $values
+     */
+    private function testingPoints(string $column, string $name, array $where, array $values): array
+    {
+        $loginContainer = new Container('credo');
+        $where[] = 'spiv6.' . $column . ' IS NOT NULL';
+        self::addTokenRule($loginContainer, $where, $values);
+        [, $joins] = self::addLocationScope([], $loginContainer, $where, $values);
         return $this->db->fetchAllAssociative(
-            'SELECT DISTINCT(testingpointtype) AS testingpointName FROM spi_form_v_6 WHERE testingpointtype = ?',
-            [$params['testingPointType']]
+            'SELECT DISTINCT spiv6.' . $column . ' AS ' . $name . ' FROM spi_form_v_6 AS spiv6' . $joins
+            . ' WHERE ' . implode(' AND ', $where) . ' ORDER BY ' . $name,
+            $values
         );
     }
 

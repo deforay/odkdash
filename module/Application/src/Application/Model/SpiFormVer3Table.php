@@ -2265,26 +2265,36 @@ class SpiFormVer3Table
 
     public function fetchAllTestingPointType()
     {
-        return $this->db->fetchAllAssociative(
-            'SELECT DISTINCT(testingPointType) as testingPointType FROM spi_form_v_3 AS spiv3 GROUP BY testingPointType ORDER BY testingPointType ASC'
-        );
+        return $this->testingPoints('testingpointtype', 'testingPointType', [], []);
     }
 
     public function fetchTestingPointTypeNamesByType($params)
     {
-        $typeResult = [];
-        if (isset($params['testingPointType']) && trim($params['testingPointType']) != '') {
-            if (strtolower(trim((string) $params['testingPointType'])) == 'other') {
-                $column = 'DISTINCT(testingpointtype_other) as testingpointName';
-            } else {
-                $column = 'DISTINCT(testingpointname) as testingpointName';
-            }
-            $typeResult = $this->db->fetchAllAssociative(
-                'SELECT ' . $column . ' FROM spi_form_v_3 AS spiv3 WHERE testingpointtype = ?',
-                [$params['testingPointType']]
-            );
+        $type = (string) ($params['testingPointType'] ?? '');
+        if (trim($type) === '') {
+            return [];
         }
-        return $typeResult;
+        $column = strtolower(trim($type)) === 'other' ? 'testingpointtype_other' : 'testingpointname';
+        return $this->testingPoints($column, 'testingpointName', ['spiv3.testingpointtype = ?'], [$type]);
+    }
+
+    /**
+     * The different values of a testing point column, in the audits the user sees.
+     *
+     * @param list<string> $where
+     * @param list<mixed> $values
+     */
+    private function testingPoints(string $column, string $name, array $where, array $values): array
+    {
+        $loginContainer = new Container('credo');
+        $where[] = 'spiv3.' . $column . ' IS NOT NULL';
+        self::addTokenRule($loginContainer, $where, $values);
+        $join = self::addLocationScope($loginContainer, $where, $values);
+        return $this->db->fetchAllAssociative(
+            'SELECT DISTINCT spiv3.' . $column . ' AS ' . $name . ' FROM spi_form_v_3 AS spiv3' . $join
+            . ' WHERE ' . implode(' AND ', $where) . ' ORDER BY ' . $name,
+            $values
+        );
     }
 
     public function fetchSpiV3FormUniqueLevelNames()
