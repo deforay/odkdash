@@ -2,8 +2,10 @@
 
 namespace Application\Model;
 
+use App\Audit\FormChoice;
 use Application\Session\Container;
 use Application\Service\CommonService;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 
@@ -85,10 +87,10 @@ class SpiFormVer6DownloadTable
                 $add('spiv6.testingpointtype = ?', $queryResult['testingpointtype']);
             }
             if (isset($queryResult['level']) && $queryResult['level'] != '') {
-                $add('spiv6.level = ?', $queryResult['level']);
+                $add('spiv6.level IN (?)', FormChoice::stored($queryResult['level']), ArrayParameterType::STRING);
             }
             if (isset($queryResult['affiliation']) && $queryResult['affiliation'] != '') {
-                $add('spiv6.affiliation = ?', $queryResult['affiliation']);
+                $add('spiv6.affiliation IN (?)', FormChoice::stored($queryResult['affiliation']), ArrayParameterType::STRING);
             }
 
             if (isset($queryResult['AUDIT_SCORE_PERCENTAGE']) && $queryResult['AUDIT_SCORE_PERCENTAGE'] != '') {

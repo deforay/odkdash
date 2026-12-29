@@ -4,6 +4,7 @@ namespace Application\Model;
 
 use Doctrine\DBAL\Connection;
 use App\Audit\AuditScore;
+use App\Audit\FormChoice;
 use Application\Session\Container;
 use Application\Model\GlobalTable;
 use Application\Model\EventLogTable;
@@ -192,10 +193,10 @@ class SpiFormVer3Table
             }
         }
         if (isset($params['level']) && $params['level'] != '') {
-            self::addEquals('spiv3.level', $params['level'], $where, $values);
+            self::addEquals('spiv3.level', FormChoice::stored($params['level']), $where, $values);
         }
         if (isset($params['affiliation']) && $params['affiliation'] != '') {
-            self::addEquals('spiv3.affiliation', $params['affiliation'], $where, $values);
+            self::addEquals('spiv3.affiliation', FormChoice::stored($params['affiliation']), $where, $values);
         }
         if (isset($params['scoreLevel']) && $params['scoreLevel'] != '') {
             $band = match (true) {
