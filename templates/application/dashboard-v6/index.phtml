@@ -1913,16 +1913,15 @@ $userMappingType = $sessionLogin->userMappingType;
 		$eventCount = [];
 		foreach ($allSubmissions as $row) {
 			$humanDate = $this->humanReadableDateFormat($row['assesmentofaudit']);
+			if (!isset($eventCount[$humanDate]) && count($eventCount) >= 40) {
+				break;
+			}
 			$eventDatesArray[] = "'" . $humanDate . "'";
 			$eventDatesArrayFormat[] = $humanDate;
 			if (isset($eventCount[$humanDate])) {
 				$eventCount[$humanDate] = $eventCount[$humanDate] + 1;
 			} else {
 				$eventCount[$humanDate] = 1;
-			}
-
-			if (count($eventCount) >= 40) {
-				break;
 			}
 		}
 
