@@ -64,7 +64,7 @@ var App = (function () {
         var ul = $(this).find("> ul");
         var subEls = $("> li", ul);
         var title = $('<li class="title">' + title + '</li>');
-        var subContainer = $('<li class="nav-items"><div class="am-scroller nano"><div class="content nano-content"><ul></ul></div></div></li>');
+        var subContainer = $('<li class="nav-items"><div class="am-scroller"><div class="content"><ul></ul></div></div></li>');
 
         if (!ul.find("> li.title").length > 0) {
           ul.prepend(title);
@@ -96,7 +96,6 @@ var App = (function () {
 
     /*Sub-menu title func*/
     firstAnchor.on('mouseover', function () {
-      var amScroller = $(this).parent().find(".am-scroller");
       var li = $(this).parent();
       var subMenu = li.find("> ul");
 
@@ -104,9 +103,6 @@ var App = (function () {
       if (!$.isXs()) {
         subMenu.addClass("visible");
       }
-
-      amScroller.nanoScroller({ destroy: true });
-      amScroller.nanoScroller();
 
       //Create sub-menu elements
       if (config.syncSubMenuOnHover) {
@@ -169,24 +165,6 @@ var App = (function () {
     /*Create sub menu elements*/
     syncSubMenu();
 
-    /*Nanoscroller when left sidebar is fixed*/
-    if (wrapper.hasClass("am-fixed-sidebar")) {
-      var lsc = $(".am-left-sidebar > .content");
-      lsc.wrap('<div class="am-scroller nano"></div>');
-      lsc.addClass("nano-content");
-      lsc.parent().nanoScroller();
-    }
-
-    /*On window resize check for small resolution classes to remove them*/
-    $(window).resize(function () {
-      waitForFinalEvent(function () {
-        if (!$.isXs()) {
-          var scroller = $(".am-scroller");
-          scroller.nanoScroller({ destroy: true });
-          scroller.nanoScroller();
-        }
-      }, 500, "am_check_phone_classes");
-    });
   }
 
   function rightSidebarInit() {
@@ -252,10 +230,6 @@ var App = (function () {
   }
 
 
-  function scrollerInit() {
-    $(".am-scroller").nanoScroller();
-  }
-
   function scrollTopButton() {
     var offset = 220;
     var duration = 500;
@@ -275,20 +249,6 @@ var App = (function () {
       e.preventDefault();
     });
   }
-
-  //Wait for final event on window resize
-  var waitForFinalEvent = (function () {
-    var timers = {};
-    return function (callback, ms, uniqueId) {
-      if (!uniqueId) {
-        uniqueId = "x1x2x3x4";
-      }
-      if (timers[uniqueId]) {
-        clearTimeout(timers[uniqueId]);
-      }
-      timers[uniqueId] = setTimeout(callback, ms);
-    };
-  })();
 
   return {
     //General data
@@ -338,15 +298,6 @@ var App = (function () {
       //Prevent Connections Dropdown closes on click
       $(".am-connections").on("click", function (e) {
         e.stopPropagation();
-      });
-
-      //Nanoscroller init function
-      scrollerInit();
-
-      /*Bind plugins on hidden elements*/
-      /*Dropdown shown event*/
-      $('.dropdown').on('shown.bs.dropdown', function () {
-        $(".am-scroller").nanoScroller();
       });
 
       /*Bootstrap modal scroll top fix*/
