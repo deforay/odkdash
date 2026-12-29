@@ -267,7 +267,7 @@ if ($acl->isAllowed($role, 'Application\Controller\FacilityController', 'edit'))
 				},
 				function(data) {
 					$("#auditRndNo").html(data);
-					$('#auditRndNo').mentat({ width: '100%', placeholder: '<?= $this->translate('Select Audit round(s)'); ?>' });
+					$('#auditRndNo').mentat({ width: '100%', placeholder: <?= \Application\Service\CommonService::jsonEncode($this->translate('Select Audit round(s)')); ?> });
 				});
 		}
 	}

@@ -72,7 +72,7 @@
                 }
             },
             series: [{
-                name: '<?php echo $this->translate("Responses scoring a Zero"); ?>',
+                name: <?= \Application\Service\CommonService::jsonEncode($this->translate('Responses scoring a Zero')); ?>,
                 data: [<?php echo implode(",", $barData); ?>]
             }]
         });
