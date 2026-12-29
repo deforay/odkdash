@@ -1659,16 +1659,16 @@
         },
         {
             "name": "openspout/openspout",
-            "version": "v5.19.0",
+            "version": "v5.20.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/openspout/openspout.git",
-                "reference": "b1e3014e314d936e40083ab1822f8df2d6b82d2d"
+                "reference": "ad93eb91d68c354265bbf46aabe36ce7596cf101"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/openspout/openspout/zipball/b1e3014e314d936e40083ab1822f8df2d6b82d2d",
-                "reference": "b1e3014e314d936e40083ab1822f8df2d6b82d2d",
+                "url": "https://api.github.com/repos/openspout/openspout/zipball/ad93eb91d68c354265bbf46aabe36ce7596cf101",
+                "reference": "ad93eb91d68c354265bbf46aabe36ce7596cf101",
                 "shasum": ""
             },
             "require": {
@@ -1739,7 +1739,7 @@
             ],
             "support": {
                 "issues": "https://github.com/openspout/openspout/issues",
-                "source": "https://github.com/openspout/openspout/tree/v5.19.0"
+                "source": "https://github.com/openspout/openspout/tree/v5.20.0"
             },
             "funding": [
                 {
@@ -1751,7 +1751,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-27T17:12:02+00:00"
+            "time": "2026-12-29T07:37:14+00:00"
         },
         {
             "name": "paragonie/random_compat",
@@ -1860,16 +1860,16 @@
         },
         {
             "name": "php-di/php-di",
-            "version": "7.1.2",
+            "version": "7.1.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHP-DI/PHP-DI.git",
-                "reference": "56c4000eed389b9290fb2590f6c82d9ed626c976"
+                "reference": "355f110f31b825364888ece5f46d7b089d4a8622"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHP-DI/PHP-DI/zipball/56c4000eed389b9290fb2590f6c82d9ed626c976",
-                "reference": "56c4000eed389b9290fb2590f6c82d9ed626c976",
+                "url": "https://api.github.com/repos/PHP-DI/PHP-DI/zipball/355f110f31b825364888ece5f46d7b089d4a8622",
+                "reference": "355f110f31b825364888ece5f46d7b089d4a8622",
                 "shasum": ""
             },
             "require": {
@@ -1917,7 +1917,7 @@
             ],
             "support": {
                 "issues": "https://github.com/PHP-DI/PHP-DI/issues",
-                "source": "https://github.com/PHP-DI/PHP-DI/tree/7.1.2"
+                "source": "https://github.com/PHP-DI/PHP-DI/tree/7.1.3"
             },
             "funding": [
                 {
@@ -1925,7 +1925,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-20T18:25:54+00:00"
+            "time": "2026-12-29T10:01:35+00:00"
         },
         {
             "name": "phpmyadmin/sql-parser",
