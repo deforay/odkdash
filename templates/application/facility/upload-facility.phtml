@@ -4,28 +4,6 @@ if (isset($_GET['total'])) {
 	$addedRecords = $_GET['total'] - $_GET['notAdded'];
 }
 ?>
-<link rel="stylesheet" type="text/css" href="<?php echo $this->basePath('assets/lib/select2/css/select2.min.css'); ?>" />
-<style>
-	.select2-container .select2-selection--single {
-		height: 40px;
-	}
-
-	.select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b:after {
-		content: ""
-	}
-
-	.select2-container--default .select2-selection--single .select2-selection__arrow b:after {
-		content: ""
-	}
-
-	.select2-container--default .select2-selection--single .select2-selection__arrow b:before {
-		content: ""
-	}
-
-	.select2-container--default .select2-selection--single .select2-selection__arrow b {
-		margin-top: 8px;
-	}
-</style>
 <div class="am-content">
 	<div class="page-head">
 		<h2><?= $this->translate('Upload Facility'); ?></h2>
@@ -89,7 +67,6 @@ if (isset($_GET['total'])) {
 		<br>
 	</div>
 </div>
-<script type="text/javascript" src="<?php echo $this->basePath('assets/lib/select2/js/select2.min.js'); ?>"></script>
 <script type="text/javascript">
 	duplicateName = true;
 	$(document).ready(function() {

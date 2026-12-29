@@ -8,10 +8,7 @@ $mapDisplay = $config['dashboard_map_display'];
 $userMappingType = $sessionLogin->userMappingType;
 ?>
 <link rel="stylesheet" type="text/css"
-	href="<?php echo $this->basePath('assets/lib/select2/css/select2.min.css'); ?>" />
-<link rel="stylesheet" type="text/css"
 	href="<?php echo $this->basePath('assets/css/dataTables.bootstrap.min.css'); ?>" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.4.1/dist/css/tom-select.bootstrap4.min.css" type="text/css" />
 <link rel="stylesheet" href="<?php echo $this->basePath('assets/css/daterangepicker-bs3.css'); ?>" type="text/css" />
 <link rel="stylesheet" href="<?php echo $this->basePath('assets/css/leaflet.css'); ?>" type="text/css" />
 <style>
@@ -88,7 +85,6 @@ $userMappingType = $sessionLogin->userMappingType;
 		z-index: 1;
 	}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.1/dist/js/tom-select.complete.min.js" type="text/javascript"></script>
 <script type="text/javascript" src="<?php echo $this->basePath('assets/js/leaflet.js'); ?>"></script>
 <div class="am-content">
 	<div class="page-head">
@@ -886,7 +882,6 @@ $userMappingType = $sessionLogin->userMappingType;
 <!-- <script type="text/javascript" src="https://maps.googleapis.com/maps/api/js?key=< ?php echo $config['map_key'];?>&libraries=drawing,geometry,places"></script> -->
 
 <script src="<?php echo $this->basePath('assets/js/maplace.min.js'); ?>" type="text/javascript"></script>
-<script src="<?php echo $this->basePath('assets/lib/select2/js/select2.min.js'); ?>" type="text/javascript"></script>
 
 <script src="<?php echo $this->basePath('assets/js/highcharts.js'); ?>"></script>
 <script src="<?php echo $this->basePath('assets/js/highcharts-more.js'); ?>"></script>
@@ -1718,41 +1713,26 @@ $userMappingType = $sessionLogin->userMappingType;
 		//getAuditSectionZeroDetails();
 		//getAuditSectionZeroProtocolDetails();
 
-		$("#country").select2({
+		$("#country").mentat({
 			width: '100%',
 			placeholder: '<?= $this->translate('All'); ?>',
-			allowClear: true,
-			tags: false
+			allowClear: true
 		});
-		$("#province").select2({
+		$("#province").mentat({
 			width: '100%',
 			placeholder: '<?= $this->translate('All'); ?>',
-			allowClear: true,
-			tags: false
+			allowClear: true
 		});
-		$("#district").select2({
+		$("#district").mentat({
 			width: '100%',
 			placeholder: '<?= $this->translate('All'); ?>',
-			allowClear: true,
-			tags: false
+			allowClear: true
 		});
 		['#auditRndNo', '#auditRndNoSectionZero', '#auditRndNoSectionZeroProtocol'].forEach(function(selector) {
-			new TomSelect(selector, {
-				plugins: ['remove_button'],
-				placeholder: "<?= $this->translate("Audit round(s)"); ?>",
-				maxItems: null
-			});
+			$(selector).mentat({ width: '100%', placeholder: "<?= $this->translate("Audit round(s)"); ?>" });
 		});
-		new TomSelect('#auditRndWorstNo', {
-			plugins: ['remove_button'],
-			placeholder: "<?= $this->translate("Audit round(s)"); ?>",
-			maxItems: null
-		});
-		new TomSelect('#auditRndNoLocations', {
-			plugins: ['remove_button'],
-			placeholder: "<?= $this->translate("Select Audit round(s)"); ?>",
-			maxItems: null
-		});
+		$('#auditRndWorstNo').mentat({ width: '100%', placeholder: "<?= $this->translate("Audit round(s)"); ?>" });
+		$('#auditRndNoLocations').mentat({ width: '100%', placeholder: "<?= $this->translate("Select Audit round(s)"); ?>" });
 		getLocations();
 	});
 
@@ -2147,11 +2127,7 @@ $userMappingType = $sessionLogin->userMappingType;
 			},
 				function (data) {
 					$('.districtFilter').html(data);
-					new TomSelect('#district', {
-						plugins: ['remove_button'],
-						placeholder: '<?= $this->translate('Select District(s)'); ?>',
-						maxItems: null
-					});
+					$('#district').mentat({ width: '100%', placeholder: '<?= $this->translate('Select District(s)'); ?>' });
 				});
 		} else {
 			$('#district').html('');

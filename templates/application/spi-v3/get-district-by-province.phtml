@@ -9,10 +9,6 @@
 </select>
 <script>
     $(document).ready(function () {
-        new TomSelect('#district', {
-            plugins: ['remove_button'],
-            placeholder: 'Select District(s)',
-            maxItems: null
-        });
+        $('#district').mentat({ width: '100%', placeholder: 'Select District(s)' });
     });
 </script>

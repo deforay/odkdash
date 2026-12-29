@@ -1,8 +1,4 @@
 <?php
-$tokenArray = [];
-foreach ($tokenResults as $token) {
-	$tokenArray[] = $token['token'];
-}
 
 $userCountryMapArray = array();
 // Ensure $userLocationMapResult is always an array for consistent iteration
@@ -41,22 +37,13 @@ foreach ($userLocationMapResult as $ulMap) {
 
 $existMappingType = !empty($userLocationMapResult) ? $userLocationMapResult[0]['mapping_type'] : '';
 
-$selectedTokenList = '';
-if (isset($result->userToken) && count($result->userToken) > 0) {
-	foreach ($result->userToken as $selectedToken) {
-		$selectedTokenArray[] = $selectedToken['token'];
-	}
-	$selectedTokenList = implode(",", $selectedTokenArray);
-}
+$selectedTokens = array_column($result->userToken ?? [], 'token');
+// A token the user holds is offered even when no audit has it, so saving the form keeps it.
+$tokens = array_unique(array_filter([...$selectedTokens, ...array_column($tokenResults, 'token')], static fn ($token) => (string) $token !== ''));
+sort($tokens);
 ?>
-<link href="//code.jquery.com/ui/1.10.3/themes/smoothness/jquery-ui.css" type="text/css" rel="stylesheet">
-<link rel="stylesheet" type="text/css" href="<?php echo $this->basePath('assets/css/tokenfield.min.css'); ?>" />
 <link rel="stylesheet" type="text/css" href="<?php echo $this->basePath('assets/css/jasny-bootstrap.min.css'); ?>" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.4.1/dist/css/tom-select.bootstrap4.min.css"
-	type="text/css" />
 <link rel="stylesheet" href="<?php echo $this->basePath('assets/css/toastify.min.css'); ?>" type="text/css" />
-<script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.1/dist/js/tom-select.complete.min.js"
-	type="text/javascript"></script>
 <script src="<?php echo $this->basePath('assets/js/jasny-bootstrap.min.js'); ?>">
 	type = "text/javascript" >
 </script>
@@ -150,10 +137,12 @@ if (isset($result->userToken) && count($result->userToken) > 0) {
 								</div>
 								<div class="form-group col-lg-6">
 									<label><?= $this->translate('Token (Note: You can add multiple token by comma separator values)'); ?></label>
-									<input type="text" placeholder="<?= $this->translate('Enter token'); ?>"
-										class="form-control" name="token" id="token"
-										title="><?= $this->translate('Please enter token'); ?>"
-										value="<?php echo $selectedTokenList; ?>">
+									<input type="hidden" name="token" id="token" value="<?php echo $this->escapeHtml(implode(',', $selectedTokens)); ?>">
+									<select class="form-control" id="tokens" multiple title="<?= $this->translate('Please enter token'); ?>">
+										<?php foreach ($tokens as $token) { ?>
+											<option value="<?= $this->escapeHtml($token); ?>"<?= in_array($token, $selectedTokens, true) ? ' selected' : ''; ?>><?= $this->escapeHtml($token); ?></option>
+										<?php } ?>
+									</select>
 								</div>
 								<div class="form-group col-lg-6">
 									<label><?= $this->translate('Status'); ?> <span class="mandatory">*</span></label>
@@ -297,44 +286,18 @@ if (isset($result->userToken) && count($result->userToken) > 0) {
 
 	</div>
 </div>
-<script src="<?php echo $this->basePath('assets/js/jquery-ui.min.js'); ?>" type="text/javascript"></script>
 <script src="<?php echo $this->basePath('assets/js/toastify-js.js'); ?>" type="text/javascript"></script>
-<script src="<?php echo $this->basePath('assets/lib/select2/js/select2.min.js'); ?>" type="text/javascript"></script>
+<script src="<?php echo $this->basePath('assets/js/token-list.js'); ?>" type="text/javascript"></script>
 <script type="text/javascript">
-	var tomSelectCountry, tomSelectProvince, tomSelectDistrict;
-
 	$(document).ready(function () {
 
-		tomSelectCountry = new TomSelect('#country', {
-			plugins: ['remove_button'],
-			maxItems: null
-		});
+		$('#country').mentat({ width: '100%' });
 
-		tomSelectProvince = new TomSelect('#province', {
-			plugins: ['remove_button'],
-			maxItems: null
-		});
+		$('#province').mentat({ width: '100%' });
 
-		tomSelectDistrict = new TomSelect('#district', {
-			plugins: ['remove_button'],
-			maxItems: null
-		});
+		$('#district').mentat({ width: '100%' });
 
-		$('#token').tokenfield({
-			autocomplete: {
-				source: <?php echo json_encode($tokenArray); ?>,
-				delay: 100
-			},
-			showAutocompleteOnFocus: false
-		})
-
-		$('#token').on('tokenfield:createtoken', function (event) {
-			var existingTokens = $(this).tokenfield('getTokens');
-			$.each(existingTokens, function (index, token) {
-				if (token.value === event.attrs.value)
-					event.preventDefault();
-			});
-		});
+		initTokenList(<?= \Application\Service\CommonService::jsonEncode($this->translate('Enter token')); ?>);
 
 		getLocations();
 	});
@@ -390,18 +353,12 @@ if (isset($result->userToken) && count($result->userToken) > 0) {
 
 	function getLocations() {
 		var mappingType = $("#mappingType").val();
-		var tomSelects = {
-			'country': tomSelectCountry,
-			'province': tomSelectProvince,
-			'district': tomSelectDistrict
-		};
-
-		Object.keys(tomSelects).forEach(function (type) {
+		['country', 'province', 'district'].forEach(function (type) {
 			if (mappingType === type) {
 				$("." + type).show();
 			} else {
 				$("." + type).hide();
-				tomSelects[type].clear();
+				$('#' + type).val(null).trigger('change');
 			}
 		});
 	}
