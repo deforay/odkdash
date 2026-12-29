@@ -894,6 +894,7 @@ class SpiFormVer6Table
         $values = [];
         self::addFieldFilter($params, $where, $values);
         self::addRoundNumbers($params, $where, $values);
+        self::addAuditRound($params, $where, $values);
         self::addDateRange($params, $where, $values);
         if (isset($params['testPoint']) && trim($params['testPoint']) != '') {
             if (trim($params['testPoint']) != 'other') {
@@ -1654,6 +1655,8 @@ class SpiFormVer6Table
             }
             $row['DT_RowId'] = $aRow['id'];
             $level = isset($aRow['level_other']) && $aRow['level_other'] != "" ? " - " . $aRow['level_other'] : '';
+            // The page has no column for the level. The PDF of the list does.
+            $row['level'] = CommonService::escapeHtml($aRow['level'] . $level);
             /* Bulk approve, replacing the dual listbox on manage-facility. Only
              * pending rows are selectable — approving an approved audit is a no-op
              * that would still rewrite its facility. */
@@ -1731,13 +1734,14 @@ class SpiFormVer6Table
         }
         //get earliest date
         // The earliest audit the user may see, scoped as the list is.
-        $eWhere = [];
+        // An audit without a date can hold 0000-00-00.
+        $eWhere = ["spiv6.assesmentofaudit > '1000-01-01'"];
         $eValues = [];
         self::addTokenRule($loginContainer, $eWhere, $eValues);
         [, $eJoins] = self::addLocationScope([], $loginContainer, $eWhere, $eValues);
         $eResult = $this->db->fetchAssociative(
             'SELECT spiv6.assesmentofaudit AS assesmentofaudit FROM spi_form_v_6 AS spiv6' . $eJoins
-            . ($eWhere === [] ? '' : ' WHERE ' . implode(' AND ', $eWhere)) . ' ORDER BY assesmentofaudit ASC',
+            . ' WHERE ' . implode(' AND ', $eWhere) . ' ORDER BY assesmentofaudit ASC',
             $eValues
         );
         //get duplicate value
@@ -1757,7 +1761,7 @@ class SpiFormVer6Table
         $output['levelTwoCount'] = count($levelTwo);
         $output['levelThreeCount'] = count($levelThree);
         $output['levelFourCount'] = count($levelFour);
-        $output['eDate'] = $eResult['assesmentofaudit'];
+        $output['eDate'] = $eResult['assesmentofaudit'] ?? null;
         $output['duplicate'] = count($dpResult);
         $output['unassigned'] = (int) ($ulResult['c'] ?? 0);
         return $output;

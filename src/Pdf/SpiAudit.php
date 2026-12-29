@@ -8,12 +8,13 @@ use Application\Service\CommonService;
 use ArrayObject;
 
 /**
- * One v6 audit, as the reports read it: escaped values, answers, photos and
+ * One v3 or v6 audit, as the reports read it: escaped values, answers, photos and
  * corrective actions.
  */
-final class SpiV6Audit
+final class SpiAudit
 {
-    private const string LABEL_FILE = CONFIG_PATH . '/label-spi-v6.php';
+    /** The file with the texts of each version's form. */
+    private const array LABEL_FILES = [3 => 'label.php', 6 => 'label-spi-v6.php'];
 
     /** The settings page saves a locale, and older installs hold the name of the language. */
     private const array LANGUAGES = ['fr_FR' => 'French', 'pt_BR' => 'Portuguese', 'es_ES' => 'Spanish'];
@@ -27,13 +28,13 @@ final class SpiV6Audit
     /** @var array<string, string> */
     private readonly array $labels;
 
-    /** @param array<string, mixed>|ArrayObject<string, mixed> $audit a row of spi_form_v_6 */
-    public function __construct(array|ArrayObject $audit, string $language)
+    /** @param array<string, mixed>|ArrayObject<string, mixed> $audit a row of spi_form_v_3 or spi_form_v_6 */
+    public function __construct(array|ArrayObject $audit, string $language, public readonly int $version)
     {
         $this->language = self::LANGUAGES[$language] ?? $language;
         $this->audit = $audit instanceof ArrayObject ? $audit->getArrayCopy() : $audit;
-        $labels = json_decode((string) file_get_contents(self::LABEL_FILE), true);
-        // The other languages lack the labels of the newest questions.
+        $labels = json_decode((string) file_get_contents(CONFIG_PATH . '/' . self::LABEL_FILES[$version]), true);
+        // In v6, the other languages lack the labels of the newest questions.
         $this->labels = array_filter($labels[$this->language] ?? []) + $labels['English'];
     }
 
@@ -86,13 +87,13 @@ final class SpiV6Audit
     }
 
     /**
-     * The value of a numbered question, escaped. The column name goes on
+     * The value of a numbered question, escaped. In v6 the column name goes on
      * after the number: 'PERSONAL_Q_1_2' is PERSONAL_Q_1_2_HIV_TESTING_REGISTER.
      */
     public function question(string $number): string
     {
         foreach ($this->audit as $field => $value) {
-            if (preg_match('/^' . $number . '_[A-Z]/', $field) === 1) {
+            if (preg_match('/^' . $number . '(_[A-Z]|$)/', $field) === 1) {
                 return CommonService::escapeHtml($value);
             }
         }

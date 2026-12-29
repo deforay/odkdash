@@ -25,14 +25,12 @@
         "phpmyadmin/sql-parser": "^6.0.1",
         "psr/container": "^2.0",
         "ramsey/uuid": "^4.9.4",
-        "setasign/fpdi": "^2.6.9",
         "slim/psr7": "^1.8",
         "slim/slim": "^4.15.3",
         "symfony/console": "^8.1.11",
         "symfony/mailer": "^8.1.12",
         "symfony/translation": "^8.1.11",
-        "szymach/c-pchart": "^3.1.1",
-        "tecnickcom/tcpdf": "^6.11.4"
+        "szymach/c-pchart": "^3.1.1"
     },
     "autoload": {
         "psr-4": {

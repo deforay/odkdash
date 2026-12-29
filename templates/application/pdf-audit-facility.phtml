@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Part A of the v6 reports: the facility and its clients.
+ * Part A of the reports: the facility and its clients.
  *
- * $audit is the SpiV6Audit. $showRecency adds the counts of recent infections.
+ * $audit is the SpiAudit. $showRecency adds the counts of recent infections.
  */
 
 $label = static fn(string $field): string => '<b>' . $audit->label("TESTSITE/$field") . '</b> ';
@@ -14,8 +14,9 @@ $facilityIdLabel = match ($audit->language) {
     default => '<b>Testing Facility ID</b> (if applicable):',
 };
 
-// Each count of clients, per month and per quarter.
-$clientCounts = [
+// Each count of clients, per month and per quarter. The v3 form has none.
+$isV3 = $audit->version === 3;
+$clientCounts = $isV3 ? [] : [
     'clients_tested_hiv' => 'client_tested_HIV',
     'new_hiv' => 'client_newly_HIV',
     'hiv_negative' => 'client_negative_HIV',
@@ -38,17 +39,23 @@ if ($showRecency) {
         <td><?= $facilityIdLabel . ' ' . $audit->facilityId() ?></td>
     </tr>
     <tr>
-        <td colspan="2"><?= $label('testingpointtype') . $audit->choice('testingpointtype', ' - ') ?></td>
+        <?php if ($isV3) { ?>
+            <td><?= $label('testingpointname') . $audit->value('testingpointname') ?></td>
+        <?php } ?>
+        <td<?= $isV3 ? '' : ' colspan="2"' ?>><?= $label('testingpointtype') . $audit->choice('testingpointtype', ' - ') ?></td>
     </tr>
     <tr>
-        <td colspan="2"><?= $label('locationaddress') . $audit->value('physicaladdress') ?></td>
+        <td colspan="2"><?= $label('locationaddress') . $audit->value($isV3 ? 'locationaddress' : 'physicaladdress') ?></td>
     </tr>
     <tr>
-        <td><?= $label('level') . $audit->choice('level', ' Other - ') ?></td>
+        <td><?= $label('level') . $audit->choice('level', ' Other - ') . ($isV3 ? ': ' . $audit->value('level_name') : '') ?></td>
         <td><?= $label('affiliation') . $audit->choice('affiliation', ' Other : ') ?></td>
     </tr>
     <tr>
-        <td colspan="2"><?= $label('NumberofTester') . $audit->value('NumberofTester') ?></td>
+        <td<?= $isV3 ? '' : ' colspan="2"' ?>><?= $label('NumberofTester') . $audit->value('NumberofTester') ?></td>
+        <?php if ($isV3) { ?>
+            <td><?= $label('avgMonthTesting') . $audit->value('avgMonthTesting') ?></td>
+        <?php } ?>
     </tr>
     <tr>
         <td><?= $label('name_auditor_lead') . $audit->value('name_auditor_lead') ?></td>

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Pdf\ReportPdf;
+use Application\Service\CommonService;
 use App\View\UrlHelper;
 use App\View\ViewRenderer;
 use Psr\Http\Message\ResponseFactoryInterface;
@@ -50,22 +51,6 @@ final class Responder
     }
 
     /**
-     * A template that sends its own headers, such as a TCPDF Output(..., 'I')
-     * that sets application/pdf with header(). The response sets no
-     * Content-Type, so the emitter does not replace the template's.
-     *
-     * @param array<string, mixed> $variables
-     */
-    public function output(string $template, array $variables = []): ResponseInterface
-    {
-        $body = $this->view->render($template, $variables);
-        $response = $this->responses->createResponse();
-        $response->getBody()->write($body);
-
-        return $response;
-    }
-
-    /**
      * A report template as a PDF that the browser shows. The report reads the
      * global settings as $configData, and so do the PDF's header and logo.
      * The PDF gets $fileName when the user saves it.
@@ -92,6 +77,19 @@ final class Responder
     public function renderPdf(string $template, array $variables, string $title): string
     {
         return (new ReportPdf($variables['configData']))->render($title, $this->view->render($template, $variables));
+    }
+
+    /**
+     * Saves the PDF for the signed-in user, and answers with its file name.
+     * The page then opens it through the download route.
+     *
+     * @param array{configData: array<string, mixed>, ...} $variables
+     */
+    public function pdfFileName(string $template, array $variables, string $title, string $fileName): ResponseInterface
+    {
+        CommonService::saveFile(CommonService::downloadFile($fileName), $this->renderPdf($template, $variables, $title));
+
+        return $this->html($fileName);
     }
 
     /** A body as is: what $this->getResponse()->setContent() did. */

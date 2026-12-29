@@ -12,8 +12,8 @@ use GdImage;
  * copy, so nothing else from the uploaded file reaches the uploads folder.
  *
  * A JPEG is saved as a JPEG. Every other type is saved as a PNG, which
- * keeps transparency. The PDF headers read the logo, and TCPDF embeds a
- * JPEG or PNG as it is but turns a WebP into a JPEG without transparency.
+ * keeps transparency. The PDF headers read the logo, and ReportPdf prints
+ * only JPEG, PNG and GIF images.
  */
 final class UploadedImage
 {

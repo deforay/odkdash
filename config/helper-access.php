@@ -559,14 +559,6 @@ return array (
         1 => 'manage-facility',
       ),
     ),
-    'downloadspiderchart' => 
-    array (
-      0 => 
-      array (
-        0 => 'Application\\Controller\\DashboardController',
-        1 => 'index',
-      ),
-    ),
     'duplicate' => 
     array (
       0 => 
@@ -833,30 +825,6 @@ return array (
       1 => 
       array (
         0 => 'Application\\Controller\\SpiV6Controller',
-        1 => 'index',
-      ),
-    ),
-    'downloadsectionzeroprotocolspiderchart' => 
-    array (
-      0 => 
-      array (
-        0 => 'Application\\Controller\\DashboardV6Controller',
-        1 => 'index',
-      ),
-    ),
-    'downloadsectionzerospiderchart' => 
-    array (
-      0 => 
-      array (
-        0 => 'Application\\Controller\\DashboardV6Controller',
-        1 => 'index',
-      ),
-    ),
-    'downloadspiderchart' => 
-    array (
-      0 => 
-      array (
-        0 => 'Application\\Controller\\DashboardV6Controller',
         1 => 'index',
       ),
     ),

@@ -1,0 +1,87 @@
+<?php
+
+/**
+ * The audit list of v3 and v6, as the HTML that ReportPdf prints: the filters,
+ * the charts, the audits, and the number of audits on each level.
+ *
+ * $filters and $columns have the heading as key. A filter holds the value
+ * chosen on the page. A column holds the key of its cell in a row of the list,
+ * and its width in percent.
+ * The list escapes its cells. $charts holds the paths of the chart images.
+ */
+
+use App\Pdf\ReportPdf;
+use Application\Service\CommonService;
+
+$levels = [
+    ['red', $this->translate('Level 0(Below 40)'), $result['levelZeroCount']],
+    ['orange', $this->translate('Level 1(40-59)'), $result['levelOneCount']],
+    ['yellow', $this->translate('Level 2 (60-79)'), $result['levelTwoCount']],
+    ['#8DD63E', $this->translate('Level 3 (80-89)'), $result['levelThreeCount']],
+    ['#528A16', $this->translate('Level 4 (90 and above)'), $result['levelFourCount']],
+];
+?>
+<table class="grid">
+    <?php foreach (array_chunk($filters, 3, true) as $row) { ?>
+        <tr>
+            <?php foreach ($row as $heading => $chosen) {
+                $chosen = is_array($chosen) ? implode(', ', $chosen) : (string) $chosen;
+            ?>
+                <td style="width: 33%;"><b><?= $heading ?></b>: <?= CommonService::escapeHtml($chosen === '' ? $this->translate('All') : $chosen) ?></td>
+            <?php } ?>
+            <?= str_repeat('<td></td>', 3 - count($row)) ?>
+        </tr>
+    <?php } ?>
+</table>
+
+<?php if ($charts === []) { ?>
+    <br>
+<?php } else { ?>
+    <table style="margin-top: 5mm;">
+        <?php foreach (array_chunk($charts, 2) as $row) { ?>
+            <tr>
+                <?php foreach ($row as $path) { ?>
+                    <td style="width: 50%; text-align: center; padding-bottom: 4mm;"><?= ReportPdf::image($path, 'max-width: 82mm; max-height: 95mm;') ?></td>
+                <?php } ?>
+            </tr>
+        <?php } ?>
+    </table>
+    <pagebreak>
+<?php } ?>
+
+<?php
+// One table with thousands of audits takes too much memory, so each table holds 200.
+foreach (array_chunk($result['aaData'], 200) as $rows) { ?>
+    <table class="grid" style="font-size: 6pt;">
+        <thead>
+            <tr>
+                <?php foreach ($columns as $heading => [$key, $width]) { ?>
+                    <th style="width: <?= $width ?>%; background-color: #3598DC; color: #FFF;"><?= $heading ?></th>
+                <?php } ?>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($rows as $row) { ?>
+                <tr>
+                    <?php foreach ($columns as [$key]) { ?>
+                        <td><?= $row[$key] ?></td>
+                    <?php } ?>
+                </tr>
+            <?php } ?>
+        </tbody>
+    </table>
+<?php } ?>
+
+<table style="margin-top: 5mm; page-break-inside: avoid;">
+    <tr>
+        <td style="width: 45%;">
+            <b><?= $this->translate('No.of Audit(s)') ?>:</b> <?= count($result['aaData']) ?><br>
+            <b><?= $this->translate('Avg. Audit Score') ?>:</b> <?= $result['avgAuditScore'] ?>
+        </td>
+        <td style="width: 55%;">
+            <?php foreach ($levels as [$colour, $level, $count]) { ?>
+                <span style="background-color: <?= $colour ?>;">&nbsp;&nbsp;&nbsp;</span> <b><?= $level ?>:</b> <?= $count ?><br>
+            <?php } ?>
+        </td>
+    </tr>
+</table>

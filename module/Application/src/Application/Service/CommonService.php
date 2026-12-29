@@ -618,34 +618,6 @@ class CommonService
     }
 
     /**
-     * A data URI for a chart image in userFolder(), for an <img> in a TCPDF
-     * template. TCPDF resolves a path in src against the web root.
-     */
-    public static function tempImage(string $fileName): string
-    {
-        $path = self::userFolder() . DIRECTORY_SEPARATOR . basename($fileName);
-        if (!is_file($path)) {
-            return '';
-        }
-        return 'data:image/png;base64,' . base64_encode((string) file_get_contents($path));
-    }
-
-    public static function embedImage($imagePath)
-    {
-        // The file name comes from the submission, so embed only a file
-        // whose content is an image.
-        if (!is_file($imagePath)) {
-            return '';
-        }
-        $mimeType = mime_content_type($imagePath);
-        if (!is_string($mimeType) || !str_starts_with($mimeType, 'image/')) {
-            return '';
-        }
-        $base64Image = base64_encode(file_get_contents($imagePath));
-        return '<img src="data:' . $mimeType . ';base64,' . $base64Image . '" style="width:100px; height:auto;" />';
-    }
-
-    /**
      * Filters non-null values from an array.
      *
      * @param array $data The array to filter.
@@ -721,8 +693,8 @@ class CommonService
      * Escape a value for output in an HTML context.
      *
      * The audit tables hand DataTables an array of cells, and DataTables writes
-     * each one as HTML; the PDF export walks the same rows into TCPDF's
-     * writeHTML. Both are HTML sinks, so any value that came from an ODK
+     * each one as HTML; the PDF export prints the same rows as HTML. Both are
+     * HTML sinks, so any value that came from an ODK
      * submission has to pass through here before it goes into a row. Cells the
      * code builds itself — action links, badges, checkboxes — stay unescaped as
      * a whole and are assembled from escaped parts instead.
