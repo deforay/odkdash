@@ -7134,6 +7134,14 @@ msgstr "Supprimer tous les éléments"
 msgid "%s selected"
 msgstr "%s sélectionnés"
 
+#: ../templates/partials/form-checks.phtml
+msgid "Fill in this field."
+msgstr "Remplissez ce champ."
+
+#: ../templates/partials/form-checks.phtml
+msgid "Enter a valid email address."
+msgstr "Saisissez une adresse e-mail valide."
+
 #~ msgid "Please make sure additional logo image size of: "
 #~ msgstr ""
 #~ "Veillez à ce que la taille de l'image du logo supplémentaire soit de :"

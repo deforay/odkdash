@@ -1,0 +1,17 @@
+<?php
+/**
+ * Litmus, which checks the forms, with its messages in the page's language.
+ * Pages call deforayValidator.init({ formId: '...' }) and mark fields with
+ * isRequired, isEmail or confirmPassword. A field's title is its message.
+ */
+$messages = [
+    'required' => $this->translate('Fill in this field.'),
+    'email' => $this->translate('Enter a valid email address.'),
+    'match' => $this->translate('Confirm password should be same as new password'),
+];
+?>
+<script src="<?php echo $this->basePath('assets/js/litmus.legacy.min.js'); ?>" type="text/javascript"></script>
+<script src="<?php echo $this->basePath('assets/js/form-checks.js'); ?>" type="text/javascript"></script>
+<script>
+    Litmus.setMessages(<?= \Application\Service\CommonService::jsonEncode($messages); ?>);
+</script>
