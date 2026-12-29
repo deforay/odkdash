@@ -79,8 +79,7 @@ $config = $this->GlobalConfigHelper();
 	}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.4.1/dist/css/tom-select.bootstrap4.min.css" type="text/css" />
-<script src="<?php echo $this->basePath('assets/js/jquery.js'); ?>" type="text/javascript"></script>
-<script src="<?php echo $this->basePath('assets/js/jquery-ui.min.js'); ?>" type="text/javascript"></script>
+<script src="<?php echo $this->basePath('assets/js/jquery.min.js'); ?>" type="text/javascript"></script>
 <script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.1/dist/js/tom-select.complete.min.js" type="text/javascript"></script>
 
 <!-- Hero Section -->
@@ -416,105 +415,6 @@ $config = $this->GlobalConfigHelper();
 			});
 	}
 
-	//Calendar Widget
-	function calendar_widget() {
-		let widget = $(".widget-calendar");
-		let calNotes = $(".cal-notes", widget);
-		let calNotesDay = $(".day", calNotes);
-		let calNotesDate = $(".date", calNotes);
-
-		//Calculate the weekday name
-		let d = new Date();
-		let weekday = new Array(7);
-		weekday[0] = "Sunday";
-		weekday[1] = "Monday";
-		weekday[2] = "Tuesday";
-		weekday[3] = "Wednesday";
-		weekday[4] = "Thursday";
-		weekday[5] = "Friday";
-		weekday[6] = "Saturday";
-
-		var weekdayName = weekday[d.getDay()];
-
-		calNotesDay.html(weekdayName);
-
-		//Calculate the month name
-		var month = new Array();
-		month[0] = "January";
-		month[1] = "February";
-		month[2] = "March";
-		month[3] = "April";
-		month[4] = "May";
-		month[5] = "June";
-		month[6] = "July";
-		month[7] = "August";
-		month[8] = "September";
-		month[9] = "October";
-		month[10] = "November";
-		month[11] = "December";
-
-		var monthName = month[d.getMonth()];
-		var monthDay = d.getDate();
-
-		calNotesDate.html(monthName + " " + monthDay);
-
-		if (typeof jQuery.ui != 'undefined') {
-
-
-			<?php
-
-			$eventDatesArray = [];
-			$eventCount = [];
-			foreach ($allSubmissions as $row) {
-				$humanDate = $this->humanReadableDateFormat($row['assesmentofaudit']);
-				$eventDatesArray[] = "'" . $humanDate . "'";
-				if (isset($eventCount[$humanDate])) {
-					$eventCount[$humanDate] = $eventCount[$humanDate] + 1;
-				} else {
-					$eventCount[$humanDate] = 1;
-				}
-			}
-
-			$countJson = json_encode($eventCount);
-
-			if ($countJson != null && $countJson != "") {
-			?>
-				var countJson = <?php echo $countJson; ?>
-			<?php
-			} else {
-			?>
-				var countJson = null;
-			<?php
-			}
-			?>
-
-
-			var eventDates = [<?php echo implode(",", $eventDatesArray); ?>];
-
-
-
-			$(".ui-datepicker").datepicker({
-				dateFormat: 'dd-M-yy',
-				onSelect: function(s, o) {
-					var sd = new Date(s);
-					var weekdayName = weekday[sd.getDay()];
-					var monthName = month[sd.getMonth()];
-					var monthDay = sd.getDate();
-					calNotesDay.html(weekdayName);
-					calNotesDate.html(monthName + " " + monthDay);
-				},
-				beforeShowDay: function(date) {
-					hdate = $.datepicker.formatDate('dd-M-yy', date);
-					if ($.inArray(hdate, eventDates) > -1) {
-						return [true, "event", "Audits on this date : " + countJson[hdate]];
-					} else {
-						return [true, '', "No recorded audits on this date"];
-					}
-				}
-			});
-		}
-	}
-
 	function getdata() {
 		var Base64 = {
 			_keyStr: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",
@@ -637,16 +537,6 @@ $config = $this->GlobalConfigHelper();
 
 
 
-		new TomSelect('#auditRndNo', {
-			plugins: ['remove_button'],
-			placeholder: "<?= $this->translate("Audit round(s)"); ?>",
-			maxItems: null
-		});
-		new TomSelect('#auditRndNoLocations', {
-			plugins: ['remove_button'],
-			placeholder: "<?= $this->translate("Select Audit round(s)"); ?>",
-			maxItems: null
-		});
 	});
 
 
