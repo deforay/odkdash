@@ -1487,7 +1487,7 @@ class SpiFormVer6Table
             $group = ' GROUP BY spiv6.assesmentofaudit';
         } elseif (in_array($parameters['source'], ['apall', 'apl180', 'ap'])) {
             $columns = 'spiv6.facilityid AS facilityid, spiv6.facilityname AS facilityname, spiv6.auditroundno AS auditroundno,'
-                . ' spiv6.assesmentofaudit AS assesmentofaudit, spiv6.testingpointtype AS testingpointtype,'
+                . ' spiv6.assesmentofaudit AS assesmentofaudit, spiv6.testingpointtype AS testingpointtype, spiv6.testingpointname AS testingpointname,'
                 . ' spiv6.testingpointtype_other AS testingpointtype_other, spiv6.level AS level, spiv6.affiliation AS affiliation,'
                 . ' spiv6.AUDIT_SCORE_PERCENTAGE AS AUDIT_SCORE_PERCENTAGE';
             $where[] = "spiv6.status = 'approved'";
@@ -2842,7 +2842,7 @@ class SpiFormVer6Table
                 $row[] = CommonService::escapeHtml($aRow['auditroundno']);
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
                 $row[] = CommonService::escapeHtml(ucwords($aRow['testingpointtype']));
-                $row[] = CommonService::escapeHtml(($aRow['testingpointtype'] == 'other') ? ucwords($aRow['testingpointtype_other']) : ucwords($aRow['testingpointname']));
+                $row[] = CommonService::escapeHtml(($aRow['testingpointtype'] == 'other') ? ucwords((string) $aRow['testingpointtype_other']) : ucwords((string) $aRow['testingpointname']));
                 $row[] = CommonService::escapeHtml(ucwords($aRow['level']));
                 $row[] = CommonService::escapeHtml(ucwords($aRow['affiliation']));
                 $row[] = $level;
@@ -2981,7 +2981,7 @@ class SpiFormVer6Table
                 $row[] = CommonService::escapeHtml($aRow['auditroundno']);
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
                 $row[] = CommonService::escapeHtml(ucwords($aRow['testingpointtype']));
-                $row[] = CommonService::escapeHtml(($aRow['testingpointtype'] == 'other') ? ucwords($aRow['testingpointtype_other']) : ucwords($aRow['testingpointname']));
+                $row[] = CommonService::escapeHtml(($aRow['testingpointtype'] == 'other') ? ucwords((string) $aRow['testingpointtype_other']) : ucwords((string) $aRow['testingpointname']));
                 $row[] = CommonService::escapeHtml(ucwords($aRow['level']));
                 $row[] = CommonService::escapeHtml(ucwords($aRow['affiliation']));
                 $row[] = $level;
