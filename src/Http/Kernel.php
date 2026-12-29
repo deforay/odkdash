@@ -235,7 +235,7 @@ final class Kernel
         return new ViewHelpers([
             'translate' => static fn(): Translate => new Translate($c->get('translator')),
             'basePath' => static fn(): \Closure => static fn(?string $file = null): string
-                => $basePath . ($file !== null ? '/' . ltrim($file, '/') : ''),
+                => $basePath . ($file !== null ? '/' . self::versioned(ltrim($file, '/')) : ''),
             'url' => static fn(): UrlHelper => $c->get(UrlHelper::class),
             'escapeHtml' => static fn(): \Closure => static fn(mixed $value): string
                 => Escape::html((string) $value),
@@ -264,6 +264,21 @@ final class Kernel
         $translator->setLocale((string) $language)->setFallbackLocale('en_US');
 
         return $translator;
+    }
+
+    /**
+     * A script or style with the time of its last change, as in
+     * "assets/js/lists.js?v=1767000000". Browsers then load a changed file
+     * instead of their stored copy. Other files stay as they are.
+     */
+    private static function versioned(string $file): string
+    {
+        if (preg_match('/^assets\/.+\.(js|css)$/', $file) !== 1) {
+            return $file;
+        }
+        $time = @filemtime(dirname(__DIR__, 2) . '/public/' . $file);
+
+        return $time === false ? $file : $file . '?v=' . $time;
     }
 
     /**
