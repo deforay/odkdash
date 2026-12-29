@@ -1059,7 +1059,6 @@ msgstr "Puesto de Salud"
 #: ../view/application/spi-v6/view-data-section-zero-v6.phtml:86
 #: ../view/application/spi-v6/view-data-v6.phtml:82
 #: ../view/application/spi-v6/view-data-v6.phtml:93
-#, fuzzy
 msgid "Other"
 msgstr "Otro"
 
@@ -1205,7 +1204,6 @@ msgstr "Tipo de punto de prueba"
 #: ../view/application/spi-v6/view-data-section-zero-v6.phtml:151
 #: ../view/application/spi-v6/view-data-v6.phtml:173
 #: ../view/application/user-login-history/index.phtml:46
-#, fuzzy
 msgid "Search"
 msgstr "Buscar"
 
@@ -1398,7 +1396,6 @@ msgstr "PDF"
 #: ../view/application/spi-v3/print.phtml:5170
 #: ../view/application/spi-v3/testing-volume-datewise.phtml:38
 #: ../view/application/spi-v6/print.phtml:5168
-#, fuzzy
 msgid "Date"
 msgstr "Fecha"
 
@@ -1799,7 +1796,6 @@ msgstr "Detalles de la auditoría SPI-RT 3.0"
 #: ../view/application/spi-v6/view-data-v6.phtml:204
 #: ../view/application/spi-v6/view-data-v6.phtml:217
 #: ../view/application/spi-v6/view-data-v6.phtml:238
-#, fuzzy
 msgid "Facility Name"
 msgstr "Nombre de la instalación"
 
@@ -3045,8 +3041,6 @@ msgstr "Descripción de los resultados"
 #: ../view/application/email/download-pdf.phtml:1573
 #: ../view/application/spi-v3/edit.phtml:1504
 #: ../view/application/spi-v6/corrective-action-pdf.phtml:242
-#, fuzzy
-#| msgid "Level"
 msgid "Level 0"
 msgstr "Nivel 0"
 
@@ -6922,10 +6916,8 @@ msgstr ""
 
 #: ../view/application/users/add.phtml:73
 #: ../view/application/users/edit.phtml:108
-#, fuzzy
-#| msgid "Enter Date"
 msgid "Enter token"
-msgstr "Introduce el código"
+msgstr "Introduzca el token"
 
 #: ../view/application/users/add.phtml:73
 #: ../view/application/users/edit.phtml:108
@@ -7267,6 +7259,10 @@ msgstr "Instalación sin asignar"
 
 msgid "Not linked to a facility, so location filters cannot see it. Edit the audit to assign one."
 msgstr "No está vinculada a una instalación, por lo que los filtros de ubicación no la ven. Edite la auditoría para asignar una."
+
+#: templates/application/spi-v3/validate-spiv3-data.phtml
+msgid "Please choose token"
+msgstr "Elija un token"
 
 #: templates/partials/mentat.phtml
 msgid "No results found"

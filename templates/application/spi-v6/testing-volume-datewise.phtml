@@ -38,7 +38,7 @@
             // The column is text. A blank or other text plots as 0.
             $volumeData[] = (float) ($row['client_tested_HIV_PM'] ?? 0);
             $testerData[] = (isset($row['NumberofTester']) ? $row['NumberofTester'] : 0);
-            $labNameData[] = ("'Date : " . $this->humanReadableDateFormat($row['assesmentofaudit']) . "<br>' + ' ' + 'Facility Name : " . addslashes(\Application\Service\CommonService::escapeHtml($row['facilityname'])) . " <br> Testing Point Name : " . addslashes(\Application\Service\CommonService::escapeHtml($row['testingpointname'])) . "<br>'");
+            $labNameData[] = ("'" . addslashes($this->translate('Date')) . ' : ' . $this->humanReadableDateFormat($row['assesmentofaudit']) . "<br>' + ' ' + '" . addslashes($this->translate('Facility Name')) . ' : ' . addslashes(\Application\Service\CommonService::escapeHtml($row['facilityname'])) . ' <br> ' . addslashes($this->translate('Testing Point Name')) . ' : ' . addslashes(\Application\Service\CommonService::escapeHtml($row['testingpointname'])) . "<br>'");
             $counter++;
         }
         ?>

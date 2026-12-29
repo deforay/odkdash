@@ -269,7 +269,7 @@ $config = $this->GlobalConfigHelper();
 			// The column is text. A blank or other text plots as 0.
 			$volumeData[] = (float) ($row['client_tested_HIV_PM'] ?? 0);
 			// The page is public, so the tooltip names the audit date, not the lab.
-			$labNameData[] = "'Date : " . addslashes((string) $this->humanReadableDateFormat($row['assesmentofaudit'])) . "'";
+			$labNameData[] = "'" . addslashes($this->translate('Date')) . ' : ' . addslashes((string) $this->humanReadableDateFormat($row['assesmentofaudit'])) . "'";
 			$counter++;
 		}
 		?>
@@ -581,7 +581,7 @@ $config = $this->GlobalConfigHelper();
 			// The column is text. A blank or other text plots as 0.
 			$volumeData[] = (float) ($row['client_tested_HIV_PM'] ?? 0);
 			$testerData[] = $row['NumberofTester'] ?? 0;
-			$labNameData[] = "'Date : " . $this->humanReadableDateFormat($row['assesmentofaudit']) . "<br>'";
+			$labNameData[] = "'" . addslashes($this->translate('Date')) . ' : ' . $this->humanReadableDateFormat($row['assesmentofaudit']) . "<br>'";
 			$counter++;
 		}
 		?>
