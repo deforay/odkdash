@@ -309,12 +309,12 @@ sort($tokens);
 	function clearImage() {
 		$('.fileinputCat').fileinput('clear');
 		$("#oldImage").addClass("hide");
-		document.getElementById('existImage').value = '';
+		$('#existImage').val('');
 	}
 
 	function getImage() {
 		$("#oldImage").addClass("hide");
-		document.getElementById('existImage').value = '';
+		$('#existImage').val('');
 	}
 	duplicateName = true;
 
