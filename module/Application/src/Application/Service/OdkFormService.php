@@ -824,12 +824,11 @@ class OdkFormService
             }
             // The testing point filter, as the V6 list applies it.
             if (isset($params['testPoint']) && trim($params['testPoint']) != '') {
-                if (strtolower(trim($params['testPoint'])) != 'other') {
-                    $where[] = 'spiv6.testingpointtype = ?';
-                    $values[] = $params['testPoint'];
-                } else {
+                $where[] = 'spiv6.testingpointtype = ?';
+                $values[] = $params['testPoint'];
+                if (strtolower(trim($params['testPoint'])) == 'other' && trim($params['testPointName'] ?? '') != '') {
                     $where[] = 'spiv6.testingpointtype_other = ?';
-                    $values[] = $params['testPointName'] ?? '';
+                    $values[] = $params['testPointName'];
                 }
             }
             if ($params['level'] != '') {
