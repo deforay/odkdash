@@ -2078,7 +2078,7 @@ $userMappingType = $sessionLogin->userMappingType;
 
 	function search() {
 		$.blockUI();
-		$("#spiRTv3,#testingVolumeDate,#audiPerformanceDate,#locationDateRange,#worstDate").val($("#dateRange").val());
+		$("#spiRTv3,#testingVolumeDate,#audiPerformanceDate,#audiPerformanceDateSectionZero,#audiPerformanceDateSectionZeroProtocol,#locationDateRange,#worstDate").val($("#dateRange").val());
 		getspiRTv6();
 		getTestingVolumeValue();
 		getAuditDetails();
