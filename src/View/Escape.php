@@ -40,15 +40,14 @@ final class Escape
     private static function attrChar(array $match): string
     {
         $char = $match[0];
-        $byte = ord($char);
+        $codePoint = mb_ord($char, 'UTF-8');
 
         // Control characters other than tab, line feed and carriage return
         // have no safe entity, so they become the replacement character.
-        if (($byte <= 0x1f && !in_array($char, ["\t", "\n", "\r"], true)) || ($byte >= 0x7f && $byte <= 0x9f)) {
+        if (($codePoint <= 0x1f && !in_array($char, ["\t", "\n", "\r"], true)) || ($codePoint >= 0x7f && $codePoint <= 0x9f)) {
             return '&#xFFFD;';
         }
 
-        $codePoint = mb_ord($char, 'UTF-8');
         if (isset(self::NAMED[$codePoint])) {
             return '&' . self::NAMED[$codePoint] . ';';
         }
