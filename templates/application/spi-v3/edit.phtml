@@ -1562,14 +1562,14 @@
                 </div>
                 <div class="form-group col-lg-3">
                   <label><?= $this->translate("% Score"); ?></label>
-                  <p class="form-control"><?php echo round($formData['AUDIT_SCORE_PERCANTAGE'] ?? $formData['AUDIT_SCORE_PERCENTAGE'], 2); ?></p>
+                  <p class="form-control"><?php echo round((float) ($formData['AUDIT_SCORE_PERCANTAGE'] ?? $formData['AUDIT_SCORE_PERCENTAGE']), 2); ?></p>
                 </div>
                 <div class="form-group col-lg-3">
                   <label>&nbsp;</label>
                   <?php
                   $level = '';
                   $colorCode = '';
-                  $scorePer = round($formData['AUDIT_SCORE_PERCANTAGE'] ?? $formData['AUDIT_SCORE_PERCENTAGE']);
+                  $scorePer = round((float) ($formData['AUDIT_SCORE_PERCANTAGE'] ?? $formData['AUDIT_SCORE_PERCENTAGE']));
                   if ($scorePer < 40) {
                     $level = "Level 0";
                     $colorCode = "background-color:#C00000";
