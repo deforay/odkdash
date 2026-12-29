@@ -239,7 +239,6 @@ msgstr "Veuillez saisir l'ID de l'instance Meta"
 #: ../view/application/users/edit.phtml:218
 #: ../view/application/users/profile.phtml:87
 #: ../view/application/users/reset-password.phtml:67
-#, fuzzy
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -438,7 +437,6 @@ msgstr "Veuillez sélectionner l'image du logo"
 #: ../view/application/config/edit-global.phtml:102
 #: ../view/application/users/edit.phtml:194
 #: ../view/application/users/profile.phtml:71
-#, fuzzy
 msgid "Clear"
 msgstr "Effacer"
 
@@ -5751,37 +5749,31 @@ msgstr "RTRI"
 
 #: ../view/application/spi-v6-reports/facility-report.phtml:291
 #: ../view/application/user-login-history/index.phtml:121
-#, fuzzy
 msgid "Today"
 msgstr "Aujourd’hui"
 
 #: ../view/application/spi-v6-reports/facility-report.phtml:292
 #: ../view/application/user-login-history/index.phtml:122
-#, fuzzy
 msgid "Yesterday"
 msgstr "Hier"
 
 #: ../view/application/spi-v6-reports/facility-report.phtml:293
 #: ../view/application/user-login-history/index.phtml:123
-#, fuzzy
 msgid "Last 7 Days"
 msgstr "7 derniers jours"
 
 #: ../view/application/spi-v6-reports/facility-report.phtml:294
 #: ../view/application/user-login-history/index.phtml:124
-#, fuzzy
 msgid "Last 30 Days"
 msgstr "Les 30 derniers jours"
 
 #: ../view/application/spi-v6-reports/facility-report.phtml:295
 #: ../view/application/user-login-history/index.phtml:127
-#, fuzzy
 msgid "This Month"
 msgstr "Ce mois"
 
 #: ../view/application/spi-v6-reports/facility-report.phtml:296
 #: ../view/application/user-login-history/index.phtml:128
-#, fuzzy
 msgid "Last Month"
 msgstr "Mois dernier"
 
@@ -7468,3 +7460,21 @@ msgstr "Veuillez patienter..."
 #~ msgstr ""
 #~ "Les éléments marqués \"Partiel\" reçoivent 0,5 point\n"
 #~ "          chacun."
+
+msgid "Last 6 Months"
+msgstr "6 derniers mois"
+
+msgid "Last 12 Months"
+msgstr "12 derniers mois"
+
+msgid "Last 18 Months"
+msgstr "18 derniers mois"
+
+msgid "Last 2 Years"
+msgstr "2 dernières années"
+
+msgid "Custom Range"
+msgstr "Période personnalisée"
+
+msgid "Apply"
+msgstr "Appliquer"

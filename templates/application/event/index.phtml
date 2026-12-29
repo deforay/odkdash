@@ -1,7 +1,7 @@
 <?php
 $eventTypes = $this->eventTypes ?? [];
 ?>
-<link rel="stylesheet" type="text/css" href="<?php echo $this->basePath('assets/css/daterangepicker-bs3.css'); ?>" />
+<link rel="stylesheet" type="text/css" href="<?php echo $this->basePath('assets/css/daterangepicker.css'); ?>" />
 
 <style>
     .audit-ip {
@@ -637,7 +637,7 @@ $eventTypes = $this->eventTypes ?? [];
     </div>
 </div>
 
-<script src="<?php echo $this->basePath('assets/js/daterangepicker.js'); ?>"></script>
+<?= $this->partial('partials/date-ranges.phtml') ?>
 <script type="text/javascript">
 (function() {
     var feedUrl = "<?php echo $this->url('event-log', ['action' => 'index']); ?>";
@@ -905,34 +905,14 @@ $eventTypes = $this->eventTypes ?? [];
     }
 
     $(document).ready(function() {
-        $('#dateRange').daterangepicker({
-            locale: { cancelLabel: 'Clear', format: 'DD-MMM-YYYY', separator: ' to ' },
-            autoApply: true,
-            showDropdowns: true,
-            alwaysShowCalendars: true,
-            autoUpdateInput: false,
-            ranges: {
-                'Today':         [moment(), moment()],
-                'Yesterday':     [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-                'Last 7 Days':   [moment().subtract(6, 'days'), moment()],
-                'Last 30 Days':  [moment().subtract(29, 'days'), moment()],
-                'This Month':    [moment().startOf('month'), moment().endOf('month')],
-                'Last Month':    [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+        initDateRange('#dateRange', {
+            clear: true,
+            onChange: function (start, end) {
+                state.startDate = start;
+                state.endDate = end;
+                state.page = 1;
+                fetchFeed();
             }
-        }, function(start, end) {
-            state.startDate = start.format('DD-MMM-YYYY');
-            state.endDate = end.format('DD-MMM-YYYY');
-            state.page = 1;
-            $('#dateRange').val(state.startDate + ' to ' + state.endDate);
-            fetchFeed();
-        });
-
-        $('#dateRange').on('cancel.daterangepicker', function() {
-            $(this).val('');
-            state.startDate = '';
-            state.endDate = '';
-            state.page = 1;
-            fetchFeed();
         });
 
         $('#eventType').on('change', function() {

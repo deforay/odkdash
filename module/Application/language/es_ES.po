@@ -242,7 +242,6 @@ msgstr "Introduzca el ID de la metainstancia"
 #: ../view/application/users/edit.phtml:218
 #: ../view/application/users/profile.phtml:87
 #: ../view/application/users/reset-password.phtml:67
-#, fuzzy
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -448,7 +447,6 @@ msgstr "Seleccione la imagen del logotipo"
 #: ../view/application/config/edit-global.phtml:102
 #: ../view/application/users/edit.phtml:194
 #: ../view/application/users/profile.phtml:71
-#, fuzzy
 msgid "Clear"
 msgstr "Limpiar"
 
@@ -5857,38 +5855,31 @@ msgstr "RTRI"
 
 #: ../view/application/spi-v6-reports/facility-report.phtml:291
 #: ../view/application/user-login-history/index.phtml:121
-#, fuzzy
 msgid "Today"
 msgstr "Hoy"
 
 #: ../view/application/spi-v6-reports/facility-report.phtml:292
 #: ../view/application/user-login-history/index.phtml:122
-#, fuzzy
-#| msgid "Testers"
 msgid "Yesterday"
 msgstr "Ayer"
 
 #: ../view/application/spi-v6-reports/facility-report.phtml:293
 #: ../view/application/user-login-history/index.phtml:123
-#, fuzzy
 msgid "Last 7 Days"
 msgstr "Últimos 7 Días"
 
 #: ../view/application/spi-v6-reports/facility-report.phtml:294
 #: ../view/application/user-login-history/index.phtml:124
-#, fuzzy
 msgid "Last 30 Days"
 msgstr "Últimos 30 días"
 
 #: ../view/application/spi-v6-reports/facility-report.phtml:295
 #: ../view/application/user-login-history/index.phtml:127
-#, fuzzy
 msgid "This Month"
 msgstr "Este mes"
 
 #: ../view/application/spi-v6-reports/facility-report.phtml:296
 #: ../view/application/user-login-history/index.phtml:128
-#, fuzzy
 msgid "Last Month"
 msgstr "Mes Pasado"
 
@@ -7299,3 +7290,21 @@ msgstr "Introduzca una dirección de correo electrónico válida."
 #: ../templates/partials/please-wait.phtml
 msgid "Please wait..."
 msgstr "Espere..."
+
+msgid "Last 6 Months"
+msgstr "Últimos 6 meses"
+
+msgid "Last 12 Months"
+msgstr "Últimos 12 meses"
+
+msgid "Last 18 Months"
+msgstr "Últimos 18 meses"
+
+msgid "Last 2 Years"
+msgstr "Últimos 2 años"
+
+msgid "Custom Range"
+msgstr "Rango personalizado"
+
+msgid "Apply"
+msgstr "Aplicar"
