@@ -7142,6 +7142,10 @@ msgstr "Remplissez ce champ."
 msgid "Enter a valid email address."
 msgstr "Saisissez une adresse e-mail valide."
 
+#: ../templates/partials/please-wait.phtml
+msgid "Please wait..."
+msgstr "Veuillez patienter..."
+
 #~ msgid "Please make sure additional logo image size of: "
 #~ msgstr ""
 #~ "Veillez à ce que la taille de l'image du logo supplémentaire soit de :"
