@@ -8146,6 +8146,11 @@ button:focus {
   height: 100%;
 }
 
+.am-left-sidebar .sidebar-elements>li>ul>.nav-items .am-scroller {
+  height: 100%;
+  overflow-y: auto;
+}
+
 .am-left-sidebar .sidebar-elements>li>ul>.nav-items .am-scroller .content {
   padding-top: 15px;
 }
@@ -15987,25 +15992,6 @@ label {
 
 .input-group-btn .btn {
   height: 44px;
-}
-
-/*------------------------------------------------------------------
-  [nanoScroller]
-*/
-
-/*Nano Scroller*/
-
-.nano>.nano-pane {
-  width: 6px;
-  border-radius: 3px;
-  background-color: rgba(0, 0, 0, 0.1);
-}
-
-.nano>.nano-pane>.nano-slider {
-  background-color: rgba(0, 0, 0, 0.25);
-  width: 100%;
-  border-radius: 3px;
-  margin: 0;
 }
 
 /*------------------------------------------------------------------
