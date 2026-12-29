@@ -7308,3 +7308,9 @@ msgstr "Rango personalizado"
 
 msgid "Apply"
 msgstr "Aplicar"
+
+msgid "Zoom in"
+msgstr "Acercar"
+
+msgid "Zoom out"
+msgstr "Alejar"

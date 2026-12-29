@@ -188,9 +188,9 @@ final class SpiV6Handler extends ActionHandler
     public function auditLocationsAction(ServerRequestInterface $request): ResponseInterface
     {
         if (!$this->isPost($request)) {
-            return $this->fallback('audit-locations');
+            return $this->respond->redirect('common', ['action' => 'audit-locations']);
         }
-        return $this->respond->fragment('application/spi-v6/audit-locations', [
+        return $this->respond->fragment('partials/audit-map', [
             'allSubmissions' => $this->odkFormService->getAllApprovedSubmissionLocationV6($this->post($request)),
             'configData' => $this->commonService->getGlobalConfigDetails(),
         ]);

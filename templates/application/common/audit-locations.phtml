@@ -38,7 +38,7 @@ $isV6 = preg_match("/v6/i", $web_version);
 									<option value="v6"><?= $this->translate('SPI-RRT'); ?></option>
 								<?php } ?>
 								<?php if ($isV3) { ?>
-									<option value="v3"><?= $this->translate('SPI-RT v3'); ?></option>
+									<option value="v3"<?= ($_GET['form'] ?? '') === 'v3' ? ' selected' : ''; ?>><?= $this->translate('SPI-RT v3'); ?></option>
 								<?php } ?>
 							</select>
 
@@ -63,7 +63,6 @@ $isV6 = preg_match("/v6/i", $web_version);
 	</div>
 </div>
 
-<script src="<?php echo $this->basePath('assets/js/maplace.min.js'); ?>" type="text/javascript"></script>
 <?= $this->partial('partials/date-ranges.phtml') ?>
 <script type="text/javascript" src="<?php echo $this->basePath('assets/js/leaflet.js'); ?>"></script>
 <script type="text/javascript">

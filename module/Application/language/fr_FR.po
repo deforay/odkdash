@@ -7478,3 +7478,9 @@ msgstr "Période personnalisée"
 
 msgid "Apply"
 msgstr "Appliquer"
+
+msgid "Zoom in"
+msgstr "Zoom avant"
+
+msgid "Zoom out"
+msgstr "Zoom arrière"
