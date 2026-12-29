@@ -1,0 +1,52 @@
+<?php
+
+/**
+ * The corrective actions table of the v6 reports.
+ *
+ * $audit is the SpiV6Audit, and $headings the text of each heading.
+ */
+
+use App\Pdf\ReportPdf;
+use Application\Service\CommonService;
+
+$actions = $audit->correctiveActions();
+$tick = static fn(string $colour): string => ReportPdf::image(WEB_ROOT . "/assets/img/$colour-tick.png", 'width: 4mm;');
+?>
+<table class="grid" style="margin-top: 4mm;">
+    <thead>
+        <tr>
+            <th rowspan="2" style="width: 10%;"><?= $headings['section'] ?></th>
+            <th rowspan="2" style="width: 19%;"><?= $headings['deficiency'] ?></th>
+            <th colspan="2"><?= $headings['correction'] ?></th>
+            <th rowspan="2" style="width: 19%;"><?= $audit->hasActionList() ? $headings['comments'] : $headings['correction'] ?></th>
+            <th colspan="2"><?= $headings['recommendations'] ?></th>
+        </tr>
+        <tr>
+            <th style="width: 11%;"><?= $headings['immediate'] ?></th>
+            <th style="width: 8%;"><?= $headings['followup'] ?></th>
+            <th style="width: 18%;"><?= $headings['actions'] ?></th>
+            <th style="width: 15%;"><?= $headings['timeline'] ?></th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php foreach ($actions as $action) {
+            $colour = $action['immediate'] ? ' style="color: #C00000;"' : '';
+            [$deficiency, $comment, $recommendation, $timeline] = array_map(CommonService::escapeHtml(...), $action['texts']);
+        ?>
+            <tr>
+                <td class="center"<?= $colour ?>><?= CommonService::escapeHtml($action['section']) ?></td>
+                <td<?= $colour ?>><?= $deficiency ?></td>
+                <td class="center"><?= $action['immediate'] ? $tick('red') : '' ?></td>
+                <td class="center"><?= $action['followup'] ? $tick('black') : '' ?></td>
+                <td<?= $colour ?>><?= $comment ?></td>
+                <td<?= $colour ?>><?= $recommendation ?></td>
+                <td<?= $colour ?>><?= $timeline ?></td>
+            </tr>
+        <?php } ?>
+        <?php if ($actions === []) { ?>
+            <tr>
+                <td colspan="7"><?= $headings['none'] ?></td>
+            </tr>
+        <?php } ?>
+    </tbody>
+</table>

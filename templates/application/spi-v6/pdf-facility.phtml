@@ -1,0 +1,63 @@
+<?php
+
+/**
+ * Part A of the v6 reports: the facility and its clients.
+ *
+ * $audit is the SpiV6Audit. $showRecency adds the counts of recent infections.
+ */
+
+$label = static fn(string $field): string => '<b>' . $audit->label("TESTSITE/$field") . '</b> ';
+$dateFormat = in_array($audit->language, ['Portuguese', 'Spanish'], true) ? '(dd/mm/aaaa)' : '(dd/mm/yyyy)';
+$facilityIdLabel = match ($audit->language) {
+    'Portuguese' => '<b>Identificacao do local de testagem</b> (se aplicavel):',
+    'Spanish' => '<b>Tipo de sitio de pruebas</b> (seleccione uno):',
+    default => '<b>Testing Facility ID</b> (if applicable):',
+};
+
+// Each count of clients, per month and per quarter.
+$clientCounts = [
+    'clients_tested_hiv' => 'client_tested_HIV',
+    'new_hiv' => 'client_newly_HIV',
+    'hiv_negative' => 'client_negative_HIV',
+];
+if ($showRecency) {
+    $clientCounts['newly_identified_positives'] = 'client_positive_HIV_RTRI';
+    $clientCounts['recent_identified_positives'] = 'client_recent_RTRI';
+}
+?>
+<h2 style="margin-top: 0;"><?= $audit->label('TESTSITE/FACILITY/info2') ?></h2>
+<p><?= $audit->label('TESTSITE/FACILITY/info2', 'hint') ?></p>
+
+<table class="grid">
+    <tr>
+        <td style="width: 50%;"><?= $label('assesmentofaudit') . $dateFormat . ': ' . $audit->date() ?></td>
+        <td style="width: 50%;"><?= $label('auditroundno') . $audit->value('auditroundno') ?></td>
+    </tr>
+    <tr>
+        <td><?= $label('facilityname') . $audit->facilityName() ?></td>
+        <td><?= $facilityIdLabel . ' ' . $audit->facilityId() ?></td>
+    </tr>
+    <tr>
+        <td colspan="2"><?= $label('testingpointtype') . $audit->choice('testingpointtype', ' - ') ?></td>
+    </tr>
+    <tr>
+        <td colspan="2"><?= $label('locationaddress') . $audit->value('physicaladdress') ?></td>
+    </tr>
+    <tr>
+        <td><?= $label('level') . $audit->choice('level', ' Other - ') ?></td>
+        <td><?= $label('affiliation') . $audit->choice('affiliation', ' Other : ') ?></td>
+    </tr>
+    <tr>
+        <td colspan="2"><?= $label('NumberofTester') . $audit->value('NumberofTester') ?></td>
+    </tr>
+    <tr>
+        <td><?= $label('name_auditor_lead') . $audit->value('name_auditor_lead') ?></td>
+        <td><?= $label('name_auditor2') . $audit->value('name_auditor2') ?></td>
+    </tr>
+    <?php foreach ($clientCounts as $name => $field) { ?>
+        <tr>
+            <td><?= $label($name) ?></td>
+            <td><?= $label('per_month') . $audit->value($field . '_PM') ?><br><?= $label('per_quarter') . $audit->value($field . '_PQ') ?></td>
+        </tr>
+    <?php } ?>
+</table>

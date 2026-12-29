@@ -1,0 +1,29 @@
+# Snyk (https://snyk.io) policy file
+version: v1.25.0
+ignore:
+  SNYK-PHP-MPDFMPDF-14927583:
+    - '*':
+        reason: >-
+          mPDF <annotation file> can attach a server file to the PDF. No fixed
+          version exists. The reports escape every stored value and write no
+          annotation tag, and App\Pdf\ReportPdf sets allowAnnotationFiles to
+          false.
+        expires: 2027-06-16T00:00:00.000Z
+        created: 2026-12-29T00:00:00.000Z
+  SNYK-PHP-MPDFMPDF-24633766:
+    - '*':
+        reason: >-
+          A crafted SVG image can use up the memory. No fixed version exists.
+          App\Pdf\ReportPdf refuses SVG tags and prints only JPEG, PNG and GIF
+          files, which it recognizes by their content.
+        expires: 2027-06-16T00:00:00.000Z
+        created: 2026-12-29T00:00:00.000Z
+  SNYK-PHP-MPDFMPDF-24633767:
+    - '*':
+        reason: >-
+          A web address in the HTML or CSS can make the server send a request.
+          No fixed version exists. App\Pdf\ReportPdf replaces the web client
+          of mPDF with one that refuses every request.
+        expires: 2027-06-16T00:00:00.000Z
+        created: 2026-12-29T00:00:00.000Z
+patch: {}
