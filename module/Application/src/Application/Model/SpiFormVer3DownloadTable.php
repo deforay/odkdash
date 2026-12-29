@@ -2,6 +2,7 @@
 
 namespace Application\Model;
 
+use App\Audit\FormChoice;
 use Application\Session\Container;
 use Application\Service\CommonService;
 use Doctrine\DBAL\ArrayParameterType;
@@ -98,10 +99,10 @@ class SpiFormVer3DownloadTable
                 }
             }
             if (isset($queryResult['level']) && $queryResult['level'] != '') {
-                $add('spiv3.level = ?', $queryResult['level']);
+                $add('spiv3.level IN (?)', FormChoice::stored($queryResult['level']), ArrayParameterType::STRING);
             }
             if (isset($queryResult['affiliation']) && $queryResult['affiliation'] != '') {
-                $add('spiv3.affiliation = ?', $queryResult['affiliation']);
+                $add('spiv3.affiliation IN (?)', FormChoice::stored($queryResult['affiliation']), ArrayParameterType::STRING);
             }
             if (isset($queryResult['level_name']) && $queryResult['level_name'] != '') {
                 $add('spiv3.level_name IN (?)', explode(",", $queryResult['level_name']), ArrayParameterType::STRING);

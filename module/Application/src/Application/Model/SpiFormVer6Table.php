@@ -4,6 +4,7 @@ namespace Application\Model;
 
 use Doctrine\DBAL\Connection;
 use App\Audit\AuditScore;
+use App\Audit\FormChoice;
 use App\Db\DataTables;
 use Application\Session\Container;
 use Application\I18n\Translator;
@@ -1313,10 +1314,10 @@ class SpiFormVer6Table
     private static function addLevelAndAffiliation($params, array &$where, array &$values): void
     {
         if (isset($params['level']) && $params['level'] != '') {
-            self::addEquals('spiv6.level', $params['level'], $where, $values);
+            self::addEquals('spiv6.level', FormChoice::stored($params['level']), $where, $values);
         }
         if (isset($params['affiliation']) && $params['affiliation'] != '') {
-            self::addEquals('spiv6.affiliation', $params['affiliation'], $where, $values);
+            self::addEquals('spiv6.affiliation', FormChoice::stored($params['affiliation']), $where, $values);
         }
     }
 
@@ -1444,7 +1445,8 @@ class SpiFormVer6Table
 
     /**
      * The approved-audit filters of the view-data lists' ap sources: the
-     * last 180 days for apl180, testing point, round, score band and level.
+     * last 180 days for apl180, testing point, round, score band, level and
+     * affiliation.
      */
     private static function addApprovedViewDataFilters($parameters, array &$where, array &$values): void
     {
@@ -1454,9 +1456,7 @@ class SpiFormVer6Table
         self::addTestingPoint($parameters, $where, $values);
         self::addAuditRound($parameters, $where, $values);
         self::addScoreLevel($parameters, $where);
-        if (isset($parameters['level']) && $parameters['level'] != '') {
-            self::addEquals('spiv6.level', $parameters['level'], $where, $values);
-        }
+        self::addLevelAndAffiliation($parameters, $where, $values);
     }
 
     /**
@@ -1483,9 +1483,6 @@ class SpiFormVer6Table
                 . ' spiv6.AUDIT_SCORE_PERCENTAGE AS AUDIT_SCORE_PERCENTAGE';
             $where[] = "spiv6.status = 'approved'";
             self::addApprovedViewDataFilters($parameters, $where, $values);
-            if (isset($parameters['affiliation']) && $parameters['affiliation'] != '') {
-                self::addEquals('spiv6.affiliation', $parameters['affiliation'], $where, $values);
-            }
         } elseif ($parameters['source'] == 'apspi') {
             $columns = 'spiv6.assesmentofaudit AS assesmentofaudit, ' . $averages;
             $group = ' GROUP BY spiv6.assesmentofaudit';
@@ -1556,7 +1553,7 @@ class SpiFormVer6Table
         self::addDateRange($parameters, $where, $values);
         self::addTestingPoint($parameters, $where, $values);
         if (isset($parameters['affiliation']) && $parameters['affiliation'] != '') {
-            self::addEquals('spiv6.affiliation', $parameters['affiliation'], $where, $values);
+            self::addEquals('spiv6.affiliation', FormChoice::stored($parameters['affiliation']), $where, $values);
         }
         self::addScoreLevel($parameters, $where);
         [$columns, $joins] = self::addLocationScope($parameters, $loginContainer, $where, $values);
@@ -2121,7 +2118,7 @@ class SpiFormVer6Table
         self::addDateRange($parameters, $where, $values);
         self::addTestingPoint($parameters, $where, $values);
         if (isset($parameters['affiliation']) && $parameters['affiliation'] != '') {
-            self::addEquals('spiv6.affiliation', $parameters['affiliation'], $where, $values);
+            self::addEquals('spiv6.affiliation', FormChoice::stored($parameters['affiliation']), $where, $values);
         }
         self::addTokenRule($loginContainer, $where, $values);
         self::addScoreLevel($parameters, $where);
