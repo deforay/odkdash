@@ -6,12 +6,11 @@ $sessionLogin = new Container('credo');
 $role = $sessionLogin->roleCode;
 $acl = $this->layout()->acl;
 if ($acl->isAllowed($role, 'Application\Controller\SpiV3Controller', 'download-pdf') || $acl->isAllowed($role, 'Application\Controller\SpiV3Controller', 'approve-status')) {
-  $editAction = '{"sClass":"center details-control","bSortable":false},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center","bSortable":false}';
+  $editAction = '{"className":"center details-control","orderable":false},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
 } else {
-  $editAction = '{"sClass":"center details-control","bSortable":false},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"}';
+  $editAction = '{"className":"center details-control","orderable":false},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"}';
 }
 ?>
-<link rel="stylesheet" type="text/css" href="<?php echo $this->basePath('assets/css/dataTables.bootstrap.min.css'); ?>" />
 <link rel="stylesheet" href="<?php echo $this->basePath('assets/css/daterangepicker.css'); ?>" type="text/css" />
 <style>
   td.details-control {
@@ -178,7 +177,7 @@ if ($acl->isAllowed($role, 'Application\Controller\SpiV3Controller', 'download-p
         </thead>
         <tbody>
           <tr>
-            <td colspan="12" class="dataTables_empty"><?= $this->translate('Loading data from server'); ?></td>
+            <td colspan="12" class="dt-empty"><?= $this->translate('Loading data from server'); ?></td>
           </tr>
         </tbody>
       </table>
@@ -233,8 +232,7 @@ if ($acl->isAllowed($role, 'Application\Controller\SpiV3Controller', 'download-p
 </div>
 
 
-<script type="text/javascript" src="<?php echo $this->basePath('assets/js/jquery.dataTables.min.js'); ?>"></script>
-<script type="text/javascript" src="<?php echo $this->basePath('assets/js/dataTables.bootstrap.min.js'); ?>"></script>
+<?= $this->partial('partials/lists.phtml') ?>
 <?= $this->partial('partials/date-ranges.phtml') ?>
 <script type="text/javascript">
   table = null;
@@ -248,73 +246,34 @@ if ($acl->isAllowed($role, 'Application\Controller\SpiV3Controller', 'download-p
   $(document).ready(function() {
     $('#province').mentat({ width: '100%', placeholder: '<?= $this->translate('Select Province/District(s)'); ?>' });
     initDateRange('#date');
-    table = $('#example').DataTable({
-      "bProcessing": true,
-      "bServerSide": true,
-      "aoColumns": [
-        <?php echo $editAction; ?>
-      ],
-      "iDisplayLength": 50,
-      "pageLength": 50,
-      "aaSorting": [
-        [5, "desc"]
-      ],
-      "sAjaxSource": "<?php echo $this->url('spi-v3-form', array('action' => 'index')); ?>",
-      "fnServerData": function(sSource, aoData, fnCallback) {
-        aoData.push({
-          "name": "auditRndNo",
-          "value": $("#auditRndNo").val()
-        });
-        aoData.push({
-          "name": "dateRange",
-          "value": $("#date").val()
-        });
-        aoData.push({
-          "name": "testPoint",
-          "value": $("#testPoint").val()
-        });
-        aoData.push({
-          "name": "testPointName",
-          "value": $("#testPointName").val()
-        });
-        aoData.push({
-          "name": "level",
-          "value": $("#level").val()
-        });
-        aoData.push({
-          "name": "affiliation",
-          "value": $("#affiliation").val()
-        });
-        aoData.push({
-          "name": "province",
-          "value": $("#province").val()
-        });
-        aoData.push({
-          "name": "district",
-          "value": $("#district").val()
-        });
-        aoData.push({
-          "name": "scoreLevel",
-          "value": $("#scoreLevel").val()
-        });
-        $.ajax({
-          "dataType": 'json',
-          "type": "POST",
-          "url": sSource,
-          "data": aoData,
-          "success": function(json) {
-            $.unblockUI();
-            $("#totalAudit").html(json.iTotalDisplayRecords);
-            $("#avgAuditScore").html(json.avgAuditScore + "%");
-            $("#level0").html(json.levelZeroCount);
-            $("#level1").html(json.levelOneCount);
-            $("#level2").html(json.levelTwoCount);
-            $("#level3").html(json.levelThreeCount);
-            $("#level4").html(json.levelFourCount + "&nbsp;");
-            $("#duplicate").html("Duplicates (" + json.duplicate + ")");
-            fnCallback(json);
-          }
-        });
+    table = initList('#example', {
+      url: "<?php echo $this->url('spi-v3-form', array('action' => 'index')); ?>",
+      columns: [<?php echo $editAction; ?>],
+      order: [[5, 'desc']],
+      pageLength: 50,
+      filters: function () {
+        return {
+          auditRndNo: $("#auditRndNo").val(),
+          dateRange: $("#date").val(),
+          testPoint: $("#testPoint").val(),
+          testPointName: $("#testPointName").val(),
+          level: $("#level").val(),
+          affiliation: $("#affiliation").val(),
+          province: $("#province").val(),
+          district: $("#district").val(),
+          scoreLevel: $("#scoreLevel").val()
+        };
+      },
+      onData: function (json) {
+        $.unblockUI();
+        $("#totalAudit").html(json.iTotalDisplayRecords);
+        $("#avgAuditScore").html(json.avgAuditScore + "%");
+        $("#level0").html(json.levelZeroCount);
+        $("#level1").html(json.levelOneCount);
+        $("#level2").html(json.levelTwoCount);
+        $("#level3").html(json.levelThreeCount);
+        $("#level4").html(json.levelFourCount + "&nbsp;");
+        $("#duplicate").html("Duplicates (" + json.duplicate + ")");
       }
     });
     //

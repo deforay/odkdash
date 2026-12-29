@@ -14,13 +14,11 @@ $canAct = $acl->isAllowed($role, 'Application\Controller\SpiV6Controller', 'down
 /* Column 0 is the bulk-approve checkbox. It is hidden rather than omitted for
    roles that cannot approve, so every other column keeps its index and the sort
    and search maps in the model stay aligned. */
-$selectColumn = '{"sClass":"center","bSortable":false,"bVisible":' . ($canApprove ? 'true' : 'false') . '}';
-$baseColumns = '{"sClass":"center details-control","bSortable":false},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"}';
-$editAction = $selectColumn . ',' . $baseColumns . ($canAct ? ',{"sClass":"center","bSortable":false}' : '');
+$selectColumn = '{"className":"center","orderable":false,"visible":' . ($canApprove ? 'true' : 'false') . '}';
+$baseColumns = '{"className":"center details-control","orderable":false},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"}';
+$editAction = $selectColumn . ',' . $baseColumns . ($canAct ? ',{"className":"center","orderable":false}' : '');
 $userMappingType = $sessionLogin->userMappingType;
 ?>
-<link rel="stylesheet" type="text/css"
-  href="<?php echo $this->basePath('assets/css/dataTables.bootstrap.min.css'); ?>" />
 <link rel="stylesheet" href="<?php echo $this->basePath('assets/css/daterangepicker.css'); ?>" type="text/css" />
 <style>
   td.details-control {
@@ -305,7 +303,7 @@ $userMappingType = $sessionLogin->userMappingType;
         </thead>
         <tbody>
           <tr>
-            <td colspan="11" class="dataTables_empty"><?= $this->translate('Loading data from server'); ?></td>
+            <td colspan="11" class="dt-empty"><?= $this->translate('Loading data from server'); ?></td>
           </tr>
         </tbody>
       </table>
@@ -413,8 +411,7 @@ $userMappingType = $sessionLogin->userMappingType;
 
 
 
-<script type="text/javascript" src="<?php echo $this->basePath('assets/js/jquery.dataTables.min.js'); ?>"></script>
-<script type="text/javascript" src="<?php echo $this->basePath('assets/js/dataTables.bootstrap.min.js'); ?>"></script>
+<?= $this->partial('partials/lists.phtml') ?>
 <?= $this->partial('partials/date-ranges.phtml') ?>
 <script type="text/javascript" src="<?php echo $this->basePath('assets/js/filter-highlighter.js'); ?>"></script>
 <script type="text/javascript">
@@ -438,83 +435,36 @@ $userMappingType = $sessionLogin->userMappingType;
         updateFilterCount();
       }
     });
-    table = $('#example').DataTable({
-      "bProcessing": true,
-      "bServerSide": true,
-      "aoColumns": [
-        <?php echo $editAction; ?>
-      ],
-      "iDisplayLength": 50,
-      "pageLength": 50,
-      // Audit Date, index 4 now that the select column sits at 0.
-      "aaSorting": [
-        [4, "desc"]
-      ],
-      "sAjaxSource": "<?php echo $this->url('spi-v6-form', array('action' => 'index')); ?>",
-      "fnServerData": function (sSource, aoData, fnCallback) {
-        aoData.push({
-          "name": "auditRndNo",
-          "value": $("#auditRndNo").val()
-        });
-        aoData.push({
-          "name": "dateRange",
-          "value": $("#date").val()
-        });
-        aoData.push({
-          "name": "testPoint",
-          "value": $("#testPoint").val()
-        });
-        aoData.push({
-          "name": "testPointName",
-          "value": $("#testPointName").val()
-        });
-        aoData.push({
-          "name": "affiliation",
-          "value": $("#affiliation").val()
-        });
-
-        aoData.push({
-          "name": "scoreLevel",
-          "value": $("#scoreLevel").val()
-        });
-        aoData.push({
-          "name": "country",
-          "value": $("#country").val()
-        });
-        aoData.push({
-          "name": "province",
-          "value": $("#province").val()
-        });
-        aoData.push({
-          "name": "district",
-          "value": $("#district").val()
-        });
-        aoData.push({
-          "name": "showAudits",
-          "value": $("#showAudits").val()
-        });
-        aoData.push({
-          "name": "facilityLink",
-          "value": $("#facilityLink").val()
-        });
-        $.ajax({
-          "dataType": 'json',
-          "type": "POST",
-          "url": sSource,
-          "data": aoData,
-          "success": function (json) {
-            $.unblockUI();
-            $("#totalAudit").html(json.iTotalDisplayRecords);
-            $("#avgAuditScore").html(json.avgAuditScore + "%");
-            $("#level0").html(json.levelZeroCount);
-            $("#level1").html(json.levelOneCount);
-            $("#level2").html(json.levelTwoCount);
-            $("#level3").html(json.levelThreeCount);
-            $("#level4").html(json.levelFourCount + "&nbsp;");
-            updateNeedsAttention(json.unassigned, json.duplicate);
-            fnCallback(json);
-          }
-        });
+    table = initList('#example', {
+      url: "<?php echo $this->url('spi-v6-form', array('action' => 'index')); ?>",
+      columns: [<?php echo $editAction; ?>],
+      order: [[4, 'desc']],
+      pageLength: 50,
+      filters: function () {
+        return {
+          auditRndNo: $("#auditRndNo").val(),
+          dateRange: $("#date").val(),
+          testPoint: $("#testPoint").val(),
+          testPointName: $("#testPointName").val(),
+          affiliation: $("#affiliation").val(),
+          scoreLevel: $("#scoreLevel").val(),
+          country: $("#country").val(),
+          province: $("#province").val(),
+          district: $("#district").val(),
+          showAudits: $("#showAudits").val(),
+          facilityLink: $("#facilityLink").val()
+        };
+      },
+      onData: function (json) {
+        $.unblockUI();
+        $("#totalAudit").html(json.iTotalDisplayRecords);
+        $("#avgAuditScore").html(json.avgAuditScore + "%");
+        $("#level0").html(json.levelZeroCount);
+        $("#level1").html(json.levelOneCount);
+        $("#level2").html(json.levelTwoCount);
+        $("#level3").html(json.levelThreeCount);
+        $("#level4").html(json.levelFourCount + "&nbsp;");
+        updateNeedsAttention(json.unassigned, json.duplicate);
       }
     });
     //
