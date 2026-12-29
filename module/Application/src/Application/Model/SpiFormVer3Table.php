@@ -187,7 +187,7 @@ class SpiFormVer3Table
         if (isset($params['testPoint']) && trim($params['testPoint']) != '') {
             self::addEquals('spiv3.testingpointtype', $params['testPoint'], $where, $values);
             if (isset($params['testPointName']) && trim($params['testPointName']) != '') {
-                $nameColumn = trim($params['testPoint']) != 'other' ? 'spiv3.testingpointname' : 'spiv3.testingpointtype_other';
+                $nameColumn = strtolower(trim($params['testPoint'])) != 'other' ? 'spiv3.testingpointname' : 'spiv3.testingpointtype_other';
                 self::addEquals($nameColumn, $params['testPointName'], $where, $values);
             }
         }
@@ -1004,7 +1004,7 @@ class SpiFormVer3Table
          */
         $queryContainer = new Container('query');
         $aColumns = array('spiv3.id', 'facilityname', 'auditroundno', "DATE_FORMAT(assesmentofaudit,'%d-%b-%Y')", 'testingpointname', 'testingpointtype', 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'spiv3.status');
-        $orderColumns = array('spiv3.id', 'facilityname', 'auditroundno', 'assesmentofaudit', 'testingpointname', 'testingpointtype', 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'spiv3.status');
+        $orderColumns = array('spiv3.id', 'facilityname', "LPAD(auditroundno, 20, '0')", 'assesmentofaudit', 'testingpointname', 'testingpointtype', 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'spiv3.status');
         // The filters the list and its total share. The total leaves out the
         // search, as before.
         $where = ["spiv3.status != 'deleted'"];
@@ -1088,7 +1088,7 @@ class SpiFormVer3Table
             $row[] = CommonService::escapeHtml($aRow['level'] . $level);
             $row[] = CommonService::escapeHtml($aRow['affiliation']);
             $row[] = round((float) ($aRow['AUDIT_SCORE_PERCANTAGE']), 2);
-            $row[] = CommonService::escapeHtml(ucwords($aRow['status']));
+            $row[] = CommonService::escapeHtml(ucwords((string) $aRow['status']));
             //$print = '<a href="/spi-v3/print/' . $aRow['id'] . '" target="_blank" style="white-space:nowrap;"><i class="fa fa-print"></i> Print</a>';
             if ($aRow['status'] == 'pending' && $approveStatusAction) {
                 $approve = '<br><a href="javascript:void(0);" onclick="approveStatus(' . (int) $aRow['id'] . ')"  style="white-space:nowrap;"><i class="fa fa-check"></i>  Approve</a>';
@@ -1154,7 +1154,7 @@ class SpiFormVer3Table
          */
 
         $aColumns = array('facilityname', 'auditroundno', 'assesmentofaudit', 'testingpointtype', 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'spiv3.status');
-        $orderColumns = array('facilityname', 'auditroundno', 'assesmentofaudit', 'testingpointtype', 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'spiv3.status');
+        $orderColumns = array('facilityname', "LPAD(auditroundno, 20, '0')", 'assesmentofaudit', 'testingpointtype', 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'spiv3.status');
         $where = ["spiv3.status != 'deleted'"];
         $values = [];
         $join = self::addUserScope($where, $values);
@@ -1205,7 +1205,7 @@ class SpiFormVer3Table
             $row[] = CommonService::escapeHtml($aRow['level']);
             $row[] = CommonService::escapeHtml($aRow['affiliation']);
             $row[] = round((float) ($aRow['AUDIT_SCORE_PERCANTAGE']), 2);
-            $row[] = CommonService::escapeHtml(ucwords($aRow['status']));
+            $row[] = CommonService::escapeHtml(ucwords((string) $aRow['status']));
             if ($downloadPdfAction) {
                 //$downloadPdf = '<a href="javascript:void(0);" onclick="downloadPdf('.$aRow['id'].')" style="white-space:nowrap;"><i class="fa fa-download"></i> PDF</a>';
             }
@@ -1888,7 +1888,7 @@ class SpiFormVer3Table
             $downloadPdf = "";
 
             $row[] = CommonService::escapeHtml($aRow['facilityid']);
-            $row[] = CommonService::escapeHtml(ucwords($aRow['facilityname']));
+            $row[] = CommonService::escapeHtml(ucwords((string) $aRow['facilityname']));
             $row[] = CommonService::escapeHtml($aRow['testingpointtype']);
             $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
             $row[] = round((float) ($aRow['AUDIT_SCORE_PERCANTAGE']), 2);
@@ -1957,7 +1957,7 @@ class SpiFormVer3Table
          */
 
         $aColumns = array('facilityname', 'auditroundno', 'assesmentofaudit', 'testingpointname', 'testingpointtype', 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'spiv3.status');
-        $orderColumns = array('facilityname', 'auditroundno', 'assesmentofaudit', 'testingpointname', 'testingpointtype', 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'spiv3.status');
+        $orderColumns = array('facilityname', "LPAD(auditroundno, 20, '0')", 'assesmentofaudit', 'testingpointname', 'testingpointtype', 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'spiv3.status');
         $where = ["spiv3.status != 'deleted'"];
         $values = [];
         if (isset($parameters['assesmentOfAuditDate']) && $parameters['assesmentOfAuditDate'] != '') {
@@ -2012,7 +2012,7 @@ class SpiFormVer3Table
             $row[] = CommonService::escapeHtml($aRow['level'] . $level);
             $row[] = CommonService::escapeHtml($aRow['affiliation']);
             $row[] = round((float) ($aRow['AUDIT_SCORE_PERCANTAGE']), 2);
-            $row[] = CommonService::escapeHtml(ucwords($aRow['status']));
+            $row[] = CommonService::escapeHtml(ucwords((string) $aRow['status']));
             //$print = '<a href="/spi-v3/print/' . $aRow['id'] . '" target="_blank" style="white-space:nowrap;"><i class="fa fa-print"></i> Print</a>';
 
             if ($downloadPdfAction) {
@@ -2049,8 +2049,8 @@ class SpiFormVer3Table
             $aColumns = array("DATE_FORMAT(assesmentofaudit,'%d-%b-%Y')", "DATE_FORMAT(assesmentofaudit,'%d-%b-%Y')");
             $orderColumns = array('assesmentofaudit', 'assesmentofaudit');
         } elseif ($parameters['source'] == 'apall' || $parameters['source'] == 'apl180' || $parameters['source'] == 'ap') {
-            $aColumns = array('facilityid', 'facilityname', 'AUDIT_SCORE_PERCANTAGE', "DATE_FORMAT(assesmentofaudit,'%d-%b-%Y')", 'testingpointtype', 'testingpointname', 'testingpointtype_other', 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'AUDIT_SCORE_PERCANTAGE');
-            $orderColumns = array('facilityid', 'facilityname', 'AUDIT_SCORE_PERCANTAGE', 'assesmentofaudit', 'testingpointtype', 'testingpointname', 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'AUDIT_SCORE_PERCANTAGE');
+            $aColumns = array('facilityid', 'facilityname', 'auditroundno', "DATE_FORMAT(assesmentofaudit,'%d-%b-%Y')", 'testingpointtype', "IF(testingpointtype = 'other', testingpointtype_other, testingpointname)", 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'AUDIT_SCORE_PERCANTAGE');
+            $orderColumns = array('facilityid', 'facilityname', "LPAD(auditroundno, 20, '0')", 'assesmentofaudit', 'testingpointtype', "IF(testingpointtype = 'other', testingpointtype_other, testingpointname)", 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'AUDIT_SCORE_PERCANTAGE');
         } elseif ($parameters['source'] == 'apspi') {
             $aColumns = array("DATE_FORMAT(assesmentofaudit,'%d-%b-%Y')", 'PERSONAL_SCORE', 'PHYSICAL_SCORE', 'SAFETY_SCORE', 'PRETEST_SCORE', 'TEST_SCORE', 'POST_SCORE', 'EQA_SCORE');
             $orderColumns = array('assesmentofaudit', 'PERSONAL_SCORE', 'PHYSICAL_SCORE', 'SAFETY_SCORE', 'PRETEST_SCORE', 'TEST_SCORE', 'POST_SCORE', 'EQA_SCORE');
@@ -2203,14 +2203,14 @@ class SpiFormVer3Table
             }
             if ($parameters['source'] == 'hv') {
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
-                $row[] = CommonService::escapeHtml(ucwords($aRow['facilityname']));
+                $row[] = CommonService::escapeHtml(ucwords((string) $aRow['facilityname']));
                 $row[] = CommonService::escapeHtml(isset($aRow['testingpointname']) && $aRow['testingpointname'] != "" ? $aRow['testingpointname'] : $aRow['testingpointtype']);
                 $row[] = CommonService::escapeHtml($aRow['avgMonthTesting'] ?? 0);
                 $row[] = CommonService::escapeHtml($aRow['NumberofTester'] ?? 0);
                 $row[] = $level;
             } elseif ($parameters['source'] == 'la') {
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
-                $row[] = CommonService::escapeHtml(ucwords($aRow['facilityname']));
+                $row[] = CommonService::escapeHtml(ucwords((string) $aRow['facilityname']));
                 $row[] = CommonService::escapeHtml(isset($aRow['testingpointname']) && $aRow['testingpointname'] != "" ? $aRow['testingpointname'] : $aRow['testingpointtype']);
                 $row[] = round((float) ($aRow['AUDIT_SCORE_PERCANTAGE']), 2);
                 $row[] = CommonService::escapeHtml($aRow['avgMonthTesting'] ?? 0);
@@ -2219,13 +2219,13 @@ class SpiFormVer3Table
                 $row[] = CommonService::escapeHtml($aRow['totalDataPoints']);
             } elseif ($parameters['source'] == 'apall' || $parameters['source'] == 'apl180' || $parameters['source'] == 'ap') {
                 $row[] = CommonService::escapeHtml($aRow['facilityid']);
-                $row[] = CommonService::escapeHtml(ucwords($aRow['facilityname']));
+                $row[] = CommonService::escapeHtml(ucwords((string) $aRow['facilityname']));
                 $row[] = CommonService::escapeHtml($aRow['auditroundno']);
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
-                $row[] = CommonService::escapeHtml(ucwords($aRow['testingpointtype']));
-                $row[] = CommonService::escapeHtml(($aRow['testingpointtype'] == 'other') ? ucwords($aRow['testingpointtype_other']) : ucwords($aRow['testingpointname']));
-                $row[] = CommonService::escapeHtml(ucwords($aRow['level']));
-                $row[] = CommonService::escapeHtml(ucwords($aRow['affiliation']));
+                $row[] = CommonService::escapeHtml(ucwords((string) $aRow['testingpointtype']));
+                $row[] = CommonService::escapeHtml((strtolower((string) $aRow['testingpointtype']) == 'other') ? ucwords((string) $aRow['testingpointtype_other']) : ucwords((string) $aRow['testingpointname']));
+                $row[] = CommonService::escapeHtml(ucwords((string) $aRow['level']));
+                $row[] = CommonService::escapeHtml(ucwords((string) $aRow['affiliation']));
                 $row[] = $level;
                 $row[] = round((float) ($aRow['AUDIT_SCORE_PERCANTAGE']), 2);
             } elseif ($parameters['source'] == 'apspi') {
@@ -2274,7 +2274,7 @@ class SpiFormVer3Table
     {
         $typeResult = [];
         if (isset($params['testingPointType']) && trim($params['testingPointType']) != '') {
-            if ($params['testingPointType'] == 'other') {
+            if (strtolower(trim((string) $params['testingPointType'])) == 'other') {
                 $column = 'DISTINCT(testingpointtype_other) as testingpointName';
             } else {
                 $column = 'DISTINCT(testingpointname) as testingpointName';

@@ -824,7 +824,7 @@ class OdkFormService
             }
             // The testing point filter, as the V6 list applies it.
             if (isset($params['testPoint']) && trim($params['testPoint']) != '') {
-                if (trim($params['testPoint']) != 'other') {
+                if (strtolower(trim($params['testPoint'])) != 'other') {
                     $where[] = 'spiv6.testingpointtype = ?';
                     $values[] = $params['testPoint'];
                 } else {
@@ -2421,14 +2421,14 @@ class OdkFormService
                 }
                 if ($source == 'hv') {
                     $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
-                    $row[] = ucwords($aRow['facilityname']);
+                    $row[] = ucwords((string) $aRow['facilityname']);
                     $row[] = (isset($aRow['testingpointname']) && $aRow['testingpointname'] != "" ? $aRow['testingpointname'] : $aRow['testingpointtype']);
                     $row[] = (isset($aRow['client_tested_HIV_PM']) ? $aRow['client_tested_HIV_PM'] : 0);
                     $row[] = (isset($aRow['NumberofTester']) ? $aRow['NumberofTester'] : 0);
                     $row[] = $level;
                 } elseif ($source == 'la') {
                     $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
-                    $row[] = ucwords($aRow['facilityname']);
+                    $row[] = ucwords((string) $aRow['facilityname']);
                     $row[] = (isset($aRow['testingpointname']) && $aRow['testingpointname'] != "" ? $aRow['testingpointname'] : $aRow['testingpointtype']);
                     $row[] = round((float) ($aRow['AUDIT_SCORE_PERCENTAGE']), 2);
                     $row[] = (isset($aRow['client_tested_HIV_PM']) ? $aRow['client_tested_HIV_PM'] : 0);
@@ -2437,13 +2437,13 @@ class OdkFormService
                     $row[] = $aRow['totalDataPoints'];
                 } elseif ($source == 'apall' || $source == 'apl180' || $source == 'ap') {
                     $row[] = $aRow['facilityid'];
-                    $row[] = ucwords($aRow['facilityname']);
+                    $row[] = ucwords((string) $aRow['facilityname']);
                     $row[] = $aRow['auditroundno'];
                     $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
-                    $row[] = ucwords($aRow['testingpointtype']);
-                    $row[] = ($aRow['testingpointtype'] == 'other') ? ucwords($aRow['testingpointtype_other']) : ucwords($aRow['testingpointname']);
-                    $row[] = ucwords($aRow['level']);
-                    $row[] = ucwords($aRow['affiliation']);
+                    $row[] = ucwords((string) $aRow['testingpointtype']);
+                    $row[] = (strtolower((string) $aRow['testingpointtype']) == 'other') ? ucwords((string) $aRow['testingpointtype_other']) : ucwords((string) $aRow['testingpointname']);
+                    $row[] = ucwords((string) $aRow['level']);
+                    $row[] = ucwords((string) $aRow['affiliation']);
                     $row[] = $level;
                     $row[] = round((float) ($aRow['AUDIT_SCORE_PERCENTAGE']), 2);
                 } elseif ($source == 'apspi') {

@@ -43,7 +43,7 @@ class SpiFormVer3TempTable
         $loginContainer = new Container('credo');
         // The columns the list shows, in order: $aColumns to search, $orderColumns to sort.
         $aColumns = ['id', 'facilityname', 'auditroundno', "DATE_FORMAT(assesmentofaudit,'%d-%b-%Y')", 'testingpointname', 'testingpointtype', 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'status'];
-        $orderColumns = ['id', 'facilityname', 'auditroundno', 'assesmentofaudit', 'testingpointname', 'testingpointtype', 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'status'];
+        $orderColumns = ['id', 'facilityname', "LPAD(auditroundno, 20, '0')", 'assesmentofaudit', 'testingpointname', 'testingpointtype', 'level', 'affiliation', 'AUDIT_SCORE_PERCANTAGE', 'status'];
 
         $where = "status != 'deleted' AND spi_data_status = 0";
         $values = [];
