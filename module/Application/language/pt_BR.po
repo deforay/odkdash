@@ -7245,3 +7245,9 @@ msgstr "Período personalizado"
 
 msgid "Apply"
 msgstr "Aplicar"
+
+msgid "Zoom in"
+msgstr "Ampliar"
+
+msgid "Zoom out"
+msgstr "Reduzir"

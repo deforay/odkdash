@@ -153,10 +153,10 @@ final class SpiV3Handler extends ActionHandler
     public function auditLocationsAction(ServerRequestInterface $request): ResponseInterface
     {
         if (!$this->isPost($request)) {
-            return $this->fallback('audit-locations');
+            return $this->respond->redirect('common', ['action' => 'audit-locations'], ['form' => 'v3']);
         }
         $params = $this->post($request);
-        return $this->respond->fragment('application/spi-v3/audit-locations', [
+        return $this->respond->fragment('partials/audit-map', [
             'allSubmissions' => $this->odkFormService->getAllApprovedSubmissionLocation($params),
             'configData' => $this->commonService->getGlobalConfigDetails(),
         ]);

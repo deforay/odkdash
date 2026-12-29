@@ -1,5 +1,8 @@
 <?php
-$icon = $this->basePath('assets/img/map-points/dark-green.png');
+/**
+ * The map of the v3 or v6 audits in $allSubmissions. A marker's color shows
+ * the score. The v3 score column is misspelled in the database.
+ */
 ?>
 <div class="map" id="map" style="height: 100%;width:100%;"></div>
 <link rel="stylesheet" type="text/css" href="<?php echo $this->basePath('assets/css/leaflet.css'); ?>" />
@@ -10,8 +13,19 @@ $icon = $this->basePath('assets/img/map-points/dark-green.png');
 		var log = <?php echo \Application\Service\CommonService::jsonEncode($configData['longitude'] ?? ''); ?>;
 		var zoomLevel = <?php echo \Application\Service\CommonService::jsonEncode($configData['dashboard_map_zoomlevel'] ?? '4'); ?>;
 
-		var LeafIcon = L.Icon.extend({});
-		var map = L.map('map', {
+		// The tip of the pin is at the middle of its bottom edge.
+		var LeafIcon = L.Icon.extend({
+			options: {
+				iconSize: [16, 16],
+				iconAnchor: [8, 16],
+				popupAnchor: [0, -16]
+			}
+		});
+		// The page replaces this fragment on each refresh, so the last map goes first.
+		if (window.auditMap) {
+			window.auditMap.remove();
+		}
+		var map = window.auditMap = L.map('map', {
 			zoomControl: false,
 			scrollWheelZoom: true,
 			inertia: false,
@@ -23,19 +37,21 @@ $icon = $this->basePath('assets/img/map-points/dark-green.png');
 			]
 		}).setView([lat, log], zoomLevel);
 		new L.Control.Zoom({
-			position: 'topleft'
+			position: 'topleft',
+			zoomInTitle: <?= \Application\Service\CommonService::jsonEncode($this->translate('Zoom in')); ?>,
+			zoomOutTitle: <?= \Application\Service\CommonService::jsonEncode($this->translate('Zoom out')); ?>
 		}).addTo(map);
 		map._onResize();
 
 		L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-			attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+			attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 		}).addTo(map);
 
 		// visualize the markers on the map
 		<?php foreach ($allSubmissions as $row) {
-			if (isset($row['Latitude']) && $row['Latitude'] != "") {
+			if (is_numeric($row['Latitude'] ?? '') && is_numeric($row['Longitude'] ?? '')) {
 				$icon = $this->basePath('assets/img/map-points/dark-green.png');
-				$percent = \App\Audit\AuditScore::percent($row['AUDIT_SCORE_PERCENTAGE']);
+				$percent = \App\Audit\AuditScore::percent($row['AUDIT_SCORE_PERCANTAGE'] ?? $row['AUDIT_SCORE_PERCENTAGE'] ?? null);
 				if ($percent >= 90) {
 					$icon = $this->basePath('assets/img/map-points/dark-green.png');
 				} else if ($percent >= 80 && $percent < 90) {

@@ -114,10 +114,11 @@ final class Responder
      * What $this->redirect()->toRoute() did.
      *
      * @param array<string, mixed> $params
+     * @param array<string, string> $query
      */
-    public function redirect(string $route, array $params = []): ResponseInterface
+    public function redirect(string $route, array $params = [], array $query = []): ResponseInterface
     {
-        return $this->responses->createResponse(302)->withHeader('Location', ($this->url)($route, $params));
+        return $this->responses->createResponse(302)->withHeader('Location', ($this->url)($route, $params, ['query' => $query]));
     }
 
     /** What $this->redirect()->toUrl() did: the URL as given. */

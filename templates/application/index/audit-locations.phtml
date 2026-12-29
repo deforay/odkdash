@@ -23,7 +23,9 @@ $icon = $this->basePath('assets/img/map-points/dark-green.png');
 			]
 		}).setView([lat, log], zoomLevel);
 		new L.Control.Zoom({
-			position: 'topleft'
+			position: 'topleft',
+			zoomInTitle: <?= \Application\Service\CommonService::jsonEncode($this->translate('Zoom in')); ?>,
+			zoomOutTitle: <?= \Application\Service\CommonService::jsonEncode($this->translate('Zoom out')); ?>
 		}).addTo(map);
 		map._onResize();
 
