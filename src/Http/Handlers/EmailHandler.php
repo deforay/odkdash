@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Handlers;
 
 use App\Http\Responder;
-use Application\Service\CommonService;
 use Application\Service\FacilityService;
 use Application\Service\OdkFormService;
 use App\Http\Parameters;
@@ -23,7 +22,6 @@ final class EmailHandler extends ActionHandler
         private readonly Responder $respond,
         private readonly FacilityService $facilityService,
         private readonly OdkFormService $odkFormService,
-        private readonly CommonService $commonService,
     ) {
     }
 
@@ -76,19 +74,6 @@ final class EmailHandler extends ActionHandler
         }
         return $this->respond->fragment('application/email/get-facilities-v6-audits', [
             'result' => $this->odkFormService->getFacilitiesAuditsV6($this->post($request)),
-        ]);
-    }
-
-    public function downloadPdfAction(ServerRequestInterface $request): ResponseInterface
-    {
-        if (!$this->isPost($request)) {
-            return $this->respond->page('application/email/download-pdf');
-        }
-        $params = $this->post($request);
-        return $this->respond->fragment('application/email/download-pdf', [
-            'formData' => $this->odkFormService->getFormData($params['auditId']),
-            'configData' => $this->commonService->getGlobalConfigDetails(),
-            'tempId' => $params['tempId'],
         ]);
     }
 

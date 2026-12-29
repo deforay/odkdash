@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use App\Pdf\ReportPdf;
 use App\View\UrlHelper;
 use App\View\ViewRenderer;
 use Psr\Http\Message\ResponseFactoryInterface;
@@ -62,6 +63,35 @@ final class Responder
         $response->getBody()->write($body);
 
         return $response;
+    }
+
+    /**
+     * A report template as a PDF that the browser shows. The report reads the
+     * global settings as $configData, and so do the PDF's header and logo.
+     * The PDF gets $fileName when the user saves it.
+     *
+     * @param array{configData: array<string, mixed>, ...} $variables
+     */
+    public function pdf(string $template, array $variables, string $title, string $fileName): ResponseInterface
+    {
+        $pdf = $this->renderPdf($template, $variables, $title);
+        $response = $this->responses->createResponse()
+            ->withHeader('Content-Type', 'application/pdf')
+            ->withHeader('Content-Disposition', 'inline; filename="' . $fileName . '"')
+            ->withHeader('Cache-Control', 'private, must-revalidate');
+        $response->getBody()->write($pdf);
+
+        return $response;
+    }
+
+    /**
+     * The bytes of the PDF that pdf() sends.
+     *
+     * @param array{configData: array<string, mixed>, ...} $variables
+     */
+    public function renderPdf(string $template, array $variables, string $title): string
+    {
+        return (new ReportPdf($variables['configData']))->render($title, $this->view->render($template, $variables));
     }
 
     /** A body as is: what $this->getResponse()->setContent() did. */

@@ -566,6 +566,14 @@ class CommonService
         return $folder;
     }
 
+    /** Writes a file. Throws if not every byte reaches the disk. */
+    public static function saveFile(string $path, string $content): void
+    {
+        if (file_put_contents($path, $content) !== strlen($content)) {
+            throw new \RuntimeException("Cannot write $path");
+        }
+    }
+
     /**
      * The signed-in user's folder in tempFolder(), for their exports, PDFs
      * and chart images. Two users who export in the same second get files

@@ -75,31 +75,45 @@ final class SpiV6Handler extends ActionHandler
         ]);
     }
 
-    /** The audit as a PDF. The template sends it with its own headers. */
+    /** The audit as a PDF. The email page posts here instead, to save the PDF for its email. */
     public function downloadPdfAction(ServerRequestInterface $request): ResponseInterface
     {
-        $configData = $this->commonService->getGlobalConfigDetails();
-        if ($this->isPost($request)) {
-            $params = $this->post($request);
-            return $this->respond->output('application/spi-v6/download-pdf', [
-                'formData' => $this->odkFormService->getSpiV6FormData($params['auditId'], 'no'),
-                'configData' => $configData,
-                'tempId' => $params['tempId'],
-            ]);
+        $forEmail = $this->isPost($request);
+        $params = $this->post($request);
+        $formData = $forEmail
+            ? $this->odkFormService->getSpiV6FormData($params['auditId'], 'no')
+            : $this->odkFormService->getSpiV6FormData($this->routeParam($request, 'id'), 'yes');
+        if (empty($formData)) {
+            return $this->respond->status(404);
         }
-        return $this->respond->output('application/spi-v6/download-pdf', [
-            'formData' => $this->odkFormService->getSpiV6FormData($this->routeParam($request, 'id'), 'yes'),
-            'configData' => $configData,
-        ]);
+        $template = 'application/spi-v6/download-pdf';
+        $variables = ['formData' => $formData, 'configData' => $this->commonService->getGlobalConfigDetails()];
+        $title = 'SPI-RRT Checklist';
+        // The audit id keeps two PDFs made in the same second apart.
+        $fileName = 'SPI-RRT-CHECKLIST-' . (int) $formData['id'] . '-' . date('d-M-Y-H-i-s') . '.pdf';
+        if (!$forEmail) {
+            return $this->respond->pdf($template, $variables, $title, $fileName);
+        }
+        CommonService::saveFile(
+            CommonService::tempFolder('audit-email' . DIRECTORY_SEPARATOR . (int) $params['tempId']) . DIRECTORY_SEPARATOR . $fileName,
+            $this->respond->renderPdf($template, $variables, $title)
+        );
+
+        return $this->respond->html('');
     }
 
-    /** The corrective actions as a PDF. The template sends it with its own headers. */
+    /** The corrective actions as a PDF. */
     public function correctiveActionPdfAction(ServerRequestInterface $request): ResponseInterface
     {
-        return $this->respond->output('application/spi-v6/corrective-action-pdf', [
-            'formData' => $this->odkFormService->getSpiV6FormData($this->routeParam($request, 'id'), 'yes'),
+        $formData = $this->odkFormService->getSpiV6FormData($this->routeParam($request, 'id'), 'yes');
+        if (empty($formData)) {
+            return $this->respond->status(404);
+        }
+
+        return $this->respond->pdf('application/spi-v6/corrective-action-pdf', [
+            'formData' => $formData,
             'configData' => $this->commonService->getGlobalConfigDetails(),
-        ]);
+        ], 'SPI-RT Checklist', 'SPI-RT-CHECKLIST-' . date('d-M-Y-H-i-s') . '.pdf');
     }
 
     /** The redirect after saving is a literal path, as before. */
