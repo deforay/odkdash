@@ -1,0 +1,60 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Finds calls to the helpers that jQuery 4 removed, such as $.trim(). Such a
+ * call stops the script of the page. Also finds .attr('checked', false), which
+ * no longer clears a box that the user ticked.
+ *
+ * Usage:
+ *   bin/dev/old-jquery-calls   # exit 1 and list the calls when there are any
+ *
+ * Use String(x ?? '').trim(), JSON.parse(), Array.isArray(), typeof and .prop()
+ * instead. The check reads text, not code, so a call in a comment or a string
+ * counts too. Reword the comment.
+ * A minified file gives jQuery a name of one letter, so those names count too
+ * for the helpers that no other library has.
+ */
+
+declare(strict_types=1);
+
+chdir(dirname(__DIR__, 2));
+
+const HELPERS = '/(?<![\w$.])(?:window\s*\.\s*)?(?:(?:\$|jQuery)\s*\.\s*(?:trim|type|now|unique|nodeName|cssNumber|cssProps)'
+    . '|(?:\$|jQuery|[a-z])\s*\.\s*(?:parseJSON|isFunction|isArray|isNumeric|isWindow|camelCase))\b'
+    . '|\.attr\(\s*["\'](?:checked|selected)["\']\s*,\s*false\b/';
+
+// jQuery itself, and libraries whose minified code has helpers of the same names.
+const SKIPPED = [
+    'public/assets/js/jquery.min.js',
+    'public/assets/js/jquery.dataTables.min.js',
+    'public/assets/js/dataTables.min.js',
+    'public/assets/js/highcharts.js',
+];
+
+$found = [];
+$read = 0;
+foreach (['templates' => 'phtml', 'public/assets' => 'js'] as $folder => $extension) {
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS));
+    foreach ($files as $file) {
+        if ($file->getExtension() !== $extension || in_array($file->getPathname(), SKIPPED, true)) {
+            continue;
+        }
+        $read++;
+        $source = (string) file_get_contents($file->getPathname());
+        preg_match_all(HELPERS, $source, $calls, PREG_OFFSET_CAPTURE);
+        foreach ($calls[0] as [$call, $offset]) {
+            $line = substr_count($source, "\n", 0, $offset) + 1;
+            $found[] = $file->getPathname() . ':' . $line . ' ' . preg_replace('/\s+/', '', $call);
+        }
+    }
+}
+
+if ($read < 100) {
+    fwrite(STDERR, "Read only $read files. Check the folders in this script.\n");
+    exit(1);
+}
+if ($found !== []) {
+    fwrite(STDERR, "jQuery 4 does not support these calls:\n" . implode("\n", $found) . "\n");
+    exit(1);
+}

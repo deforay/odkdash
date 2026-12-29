@@ -141,11 +141,11 @@
 
         //console.log(upFaciltyName);
         if (fName != '' && upFaciltyName != '' && upFaciltyName != null) {
-            if ($.trim(facilityId) == '') {
+            if (String(facilityId ?? '').trim() == '') {
                 alert("<?= $this->translate('Please enter facility id'); ?>");
                 $("#facilityId").focus();
                 return false;
-            } else if ($.trim(editFacilityName) == '') {
+            } else if (String(editFacilityName ?? '').trim() == '') {
                 alert("<?= $this->translate('Please enter facility name'); ?>");
                 $("#editFacilityName").focus();
                 return false;
@@ -179,7 +179,7 @@
 
     function getEditField(objVal) {
         var facilityId = '';
-        if ($.trim(objVal) != '') {
+        if (String(objVal ?? '').trim() != '') {
             splitObjVal = objVal.split("##");
             $(".editFC").show();
             $("#facilityId").val(splitObjVal[0]);

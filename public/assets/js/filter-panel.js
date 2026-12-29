@@ -41,7 +41,7 @@
     if (!label.length) {
       label = el.closest('.form-group').find('label').first();
     }
-    return $.trim(label.text()).replace(/\s*:$/, '');
+    return label.text().trim().replace(/\s*:$/, '');
   }
 
   // The placeholder option is empty, and a multi-select reports it as [""],
@@ -53,10 +53,10 @@
     }
     if (el.is('select')) {
       return el.find('option:selected').map(function () {
-        return $.trim($(this).val()) === '' ? null : $.trim($(this).text());
+        return String($(this).val() ?? '').trim() === '' ? null : $(this).text().trim();
       }).get().join(', ');
     }
-    return $.trim(el.val() || '');
+    return String(el.val() || '').trim();
   }
 
   // A control can be cleared when "nothing" is a value it can hold: a text
@@ -66,7 +66,7 @@
       return true;
     }
     return el.find('option').filter(function () {
-      return $.trim($(this).val()) === '';
+      return String($(this).val() ?? '').trim() === '';
     }).length > 0;
   }
 

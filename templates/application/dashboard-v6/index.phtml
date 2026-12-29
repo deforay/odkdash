@@ -1648,7 +1648,7 @@ $userMappingType = $sessionLogin->userMappingType;
 				getAuditSectionZeroDetails();
 				getAuditSectionZeroProtocolDetails();
 
-				if ($.trim($('#rtriStuff').text()) === "<?= $this->translate("Show S0 and D0 Audit Performance Charts"); ?>") {
+				if ($('#rtriStuff').text().trim() === "<?= $this->translate("Show S0 and D0 Audit Performance Charts"); ?>") {
 					$('#rtriStuff').text("<?= $this->translate("Hide S0 and D0 Audit Performance Charts"); ?>");
 				} else {
 					$('#rtriStuff').text("<?= $this->translate("Show S0 and D0 Audit Performance Charts"); ?>");
@@ -1986,7 +1986,7 @@ $userMappingType = $sessionLogin->userMappingType;
 			},
 			series: [{
 				name: "<?= $this->translate("Audit Counts"); ?>",
-				data: $.parseJSON('<?php echo $auditDataList; ?>')
+				data: JSON.parse('<?php echo $auditDataList; ?>')
 			}]
 		});
 

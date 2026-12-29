@@ -41,7 +41,7 @@
 
       $container.find('input[type="text"], input[type="date"]').each(function () {
         var val = $(this).val();
-        $(this).toggleClass(settings.highlightClass, !!val && $.trim(val) !== '');
+        $(this).toggleClass(settings.highlightClass, !!val && String(val ?? '').trim() !== '');
       });
 
       $container.find('select').each(function () {
@@ -49,7 +49,7 @@
         /* "All" is an empty-valued option, and a multi-select reports it as [""]
            rather than [], so an empty string counts as unset either way. */
         var filled = !(val === null || val === '' ||
-          ($.isArray(val) && $.grep(val, function (v) { return v !== '' && v !== null; }).length === 0));
+          (Array.isArray(val) && $.grep(val, function (v) { return v !== '' && v !== null; }).length === 0));
 
         $(this).toggleClass(settings.highlightClass, filled);
 

@@ -167,7 +167,7 @@ $editAction = '{"className":"center details-control","orderable":false},{"classN
     } else {
       selectedData.splice($.inArray(obj.value, selectedData), 1);
       selectedDataId.splice($.inArray(obj.id, selectedDataId), 1);
-      $("#checkAllValidateData").attr("checked", false);
+      $("#checkAllValidateData").prop("checked", false);
     }
     $("#checkedValidateSpiv3Data").val(selectedData.join());
     if (selectedData.length > 0) {
@@ -195,7 +195,7 @@ $editAction = '{"className":"center details-control","orderable":false},{"classN
             selectedDataId = [];
             $("#checkedValidateSpiv3Data").val('');
             $("#token").val('');
-            $("#checkAllValidateData").attr('checked', false);
+            $("#checkAllValidateData").prop('checked', false);
             table.draw();
             $("#addValidateData").css("visibility", "hidden");
             $.unblockUI();

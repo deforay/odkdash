@@ -1546,7 +1546,7 @@ $config = $this->GlobalConfigHelper();
 			},
 			series: [{
 				name: "<?= $this->translate("Audit Counts"); ?>",
-				data: $.parseJSON('<?php echo $auditDataList; ?>')
+				data: JSON.parse('<?php echo $auditDataList; ?>')
 			}]
 		});
 

@@ -514,7 +514,7 @@ $userMappingType = $sessionLogin->userMappingType;
       var n = 0;
       $.each(FILTER_IDS, function (i, id) {
         var v = $(id).val();
-        if ($.isArray(v)) {
+        if (Array.isArray(v)) {
           // "All" is an empty-valued option inside the multi-selects.
           if ($.grep(v, function (x) { return x !== '' && x !== null; }).length) {
             n++;
@@ -695,7 +695,7 @@ $userMappingType = $sessionLogin->userMappingType;
 
     // meta: short strings shown as one dot-separated line under the name.
     var $meta = $('#confirmModalMeta').empty();
-    var meta = $.grep(opts.meta || [], function (v) { return $.trim(v || '') !== ''; });
+    var meta = $.grep(opts.meta || [], function (v) { return String(v || '').trim() !== ''; });
     $.each(meta, function (i, v) { $meta.append($('<span>').text(v)); });
     $meta.toggle(meta.length > 0);
 
@@ -708,7 +708,7 @@ $userMappingType = $sessionLogin->userMappingType;
 
     if (token) {
       $input.on('input.confirmDialog', function () {
-        $ok.prop('disabled', $.trim(this.value).toUpperCase() !== token.toUpperCase());
+        $ok.prop('disabled', String(this.value ?? '').trim().toUpperCase() !== token.toUpperCase());
       });
     }
 
@@ -763,7 +763,7 @@ $userMappingType = $sessionLogin->userMappingType;
   }
 
   function deleteAudit(auditId, facilityName) {
-    if ($.trim(auditId) == "") {
+    if (String(auditId ?? '').trim() == "") {
       alert("<?= $this->translate('Oops! We have experienced a problem. Please try again!'); ?>");
       return;
     }
@@ -773,8 +773,8 @@ $userMappingType = $sessionLogin->userMappingType;
        to type is the facility name. An audit with no facility name falls back to
        the literal word, since there is nothing else to key it on. */
     var $cells = $('#' + auditId + ' td');
-    var name = $.trim(facilityName || '');
-    var cell = function (i) { return $.trim($cells.eq(i).text()); };
+    var name = String(facilityName || '').trim();
+    var cell = function (i) { return $cells.eq(i).text().trim(); };
 
     confirmDialog({
       title: <?= json_encode($this->translate('Delete this audit?')); ?>,
