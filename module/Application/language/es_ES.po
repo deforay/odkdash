@@ -7268,3 +7268,27 @@ msgstr "Instalación sin asignar"
 msgid "Not linked to a facility, so location filters cannot see it. Edit the audit to assign one."
 msgstr "No está vinculada a una instalación, por lo que los filtros de ubicación no la ven. Edite la auditoría para asignar una."
 
+#: templates/partials/mentat.phtml
+msgid "No results found"
+msgstr "No se encontraron resultados"
+
+#: templates/partials/mentat.phtml
+msgid "Searching…"
+msgstr "Buscando…"
+
+#: templates/partials/mentat.phtml
+msgid "Loading more results…"
+msgstr "Cargando más resultados…"
+
+#: templates/partials/mentat.phtml
+msgid "Remove item"
+msgstr "Eliminar el elemento"
+
+#: templates/partials/mentat.phtml
+msgid "Remove all items"
+msgstr "Eliminar todos los elementos"
+
+#: templates/partials/mentat.phtml
+msgid "%s selected"
+msgstr "%s seleccionados"
+

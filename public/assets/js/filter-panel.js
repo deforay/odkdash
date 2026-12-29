@@ -200,7 +200,7 @@
     setTimeout(function () {
       control[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
       if (control.hasClass('select2-hidden-accessible')) {
-        control.select2('open');
+        control.mentat('open');
       } else {
         control.trigger('focus');
       }

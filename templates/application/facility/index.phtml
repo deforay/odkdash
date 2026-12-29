@@ -11,10 +11,7 @@ if ($acl->isAllowed($role, 'Application\Controller\FacilityController', 'edit'))
 	$editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"}';
 }
 ?>
-<link rel="stylesheet" type="text/css" href="<?php echo $this->basePath('assets/lib/select2/css/select2.min.css'); ?>" />
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.4.1/dist/css/tom-select.bootstrap4.min.css" type="text/css" />
-<script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.1/dist/js/tom-select.complete.min.js" type="text/javascript"></script>
 <style>
 	.highcharts-tooltip span {
 		width: 250px;
@@ -143,7 +140,6 @@ if ($acl->isAllowed($role, 'Application\Controller\FacilityController', 'edit'))
 	</div>
 </div>
 <script src="<?php echo $this->basePath('assets/js/maplace.min.js'); ?>" type="text/javascript"></script>
-<script src="<?php echo $this->basePath('assets/lib/select2/js/select2.min.js'); ?>" type="text/javascript"></script>
 
 <script src="<?php echo $this->basePath('assets/js/highcharts.js'); ?>"></script>
 <script src="<?php echo $this->basePath('assets/js/highcharts-more.js'); ?>"></script>
@@ -182,11 +178,10 @@ if ($acl->isAllowed($role, 'Application\Controller\FacilityController', 'edit'))
 			}
 		});
 
-		$(".select2").select2({
+		$(".select2").mentat({
 			width: '100%',
 			placeholder: '',
-			allowClear: true,
-			tags: false
+			allowClear: true
 		});
 		getTestingPoint();
 	});
@@ -273,11 +268,7 @@ if ($acl->isAllowed($role, 'Application\Controller\FacilityController', 'edit'))
 				},
 				function(data) {
 					$("#auditRndNo").html(data);
-					new TomSelect('#auditRndNo', {
-						plugins: ['remove_button'],
-						placeholder: '<?= $this->translate('Select Audit round(s)'); ?>',
-						maxItems: null
-					});
+					$('#auditRndNo').mentat({ width: '100%', placeholder: '<?= $this->translate('Select Audit round(s)'); ?>' });
 				});
 		}
 	}

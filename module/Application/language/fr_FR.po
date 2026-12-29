@@ -7111,6 +7111,30 @@ msgstr "Établissement non attribué"
 msgid "Not linked to a facility, so location filters cannot see it. Edit the audit to assign one."
 msgstr "Non lié à un établissement, les filtres de lieu ne le voient donc pas. Modifiez l'audit pour en attribuer un."
 
+#: templates/partials/mentat.phtml
+msgid "No results found"
+msgstr "Aucun résultat trouvé"
+
+#: templates/partials/mentat.phtml
+msgid "Searching…"
+msgstr "Recherche en cours…"
+
+#: templates/partials/mentat.phtml
+msgid "Loading more results…"
+msgstr "Chargement de résultats supplémentaires…"
+
+#: templates/partials/mentat.phtml
+msgid "Remove item"
+msgstr "Supprimer l'élément"
+
+#: templates/partials/mentat.phtml
+msgid "Remove all items"
+msgstr "Supprimer tous les éléments"
+
+#: templates/partials/mentat.phtml
+msgid "%s selected"
+msgstr "%s sélectionnés"
+
 #~ msgid "Please make sure additional logo image size of: "
 #~ msgstr ""
 #~ "Veillez à ce que la taille de l'image du logo supplémentaire soit de :"

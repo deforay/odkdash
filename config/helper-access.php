@@ -346,22 +346,6 @@ return array (
       ),
     ),
   ),
-  'Application\\Controller\\IndexController' => 
-  array (
-    'code' => 
-    array (
-      0 => 
-      array (
-        0 => 'Application\\Controller\\UsersController',
-        1 => 'add',
-      ),
-      1 => 
-      array (
-        0 => 'Application\\Controller\\UsersController',
-        1 => 'edit',
-      ),
-    ),
-  ),
   'Application\\Controller\\ProvincesController' => 
   array (
     'add' => 

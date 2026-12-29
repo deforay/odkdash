@@ -5,9 +5,7 @@ use Application\Session\Container;
 $sessionLogin = new Container('credo');
 $config = $this->GlobalConfigHelper();
 ?>
-<link rel="stylesheet" type="text/css" href="<?php echo $this->basePath('assets/lib/select2/css/select2.min.css'); ?>" />
 <link rel="stylesheet" type="text/css" href="<?php echo $this->basePath('assets/css/dataTables.bootstrap.min.css'); ?>" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.4.1/dist/css/tom-select.bootstrap4.min.css" type="text/css" />
 <link rel="stylesheet" href="<?php echo $this->basePath('assets/css/daterangepicker-bs3.css'); ?>" type="text/css" />
 <style>
 	.auditPointName {
@@ -77,7 +75,6 @@ $config = $this->GlobalConfigHelper();
 		text-align: center;
 	}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.1/dist/js/tom-select.complete.min.js" type="text/javascript"></script>
 <div class="am-content">
 	<div class="page-head">
 		<span>
@@ -558,7 +555,6 @@ $config = $this->GlobalConfigHelper();
 <script type="text/javascript" src="https://maps.googleapis.com/maps/api/js?key=<?php echo $config['map_key']; ?>&libraries=drawing,geometry,places"></script>
 
 <script src="<?php echo $this->basePath('assets/js/maplace.min.js'); ?>" type="text/javascript"></script>
-<script src="<?php echo $this->basePath('assets/lib/select2/js/select2.min.js'); ?>" type="text/javascript"></script>
 
 <script src="<?php echo $this->basePath('assets/js/highcharts.js'); ?>"></script>
 <script src="<?php echo $this->basePath('assets/js/highcharts-more.js'); ?>"></script>
@@ -1322,26 +1318,10 @@ $config = $this->GlobalConfigHelper();
 		getAuditLocationDetails();
 
 
-		new TomSelect('#provinceDistrict', {
-			plugins: ['remove_button'],
-			placeholder: "<?= $this->translate("Select Province"); ?>",
-			maxItems: null
-		});
-		new TomSelect('#auditRndNo', {
-			plugins: ['remove_button'],
-			placeholder: "<?= $this->translate("Audit round(s)"); ?>",
-			maxItems: null
-		});
-		new TomSelect('#auditRndWorstNo', {
-			plugins: ['remove_button'],
-			placeholder: "<?= $this->translate("Audit round(s)"); ?>",
-			maxItems: null
-		});
-		new TomSelect('#auditRndNoLocations', {
-			plugins: ['remove_button'],
-			placeholder: "<?= $this->translate("Select Audit round(s)"); ?>",
-			maxItems: null
-		});
+		$('#provinceDistrict').mentat({ width: '100%', placeholder: "<?= $this->translate("Select Province"); ?>" });
+		$('#auditRndNo').mentat({ width: '100%', placeholder: "<?= $this->translate("Audit round(s)"); ?>" });
+		$('#auditRndWorstNo').mentat({ width: '100%', placeholder: "<?= $this->translate("Audit round(s)"); ?>" });
+		$('#auditRndNoLocations').mentat({ width: '100%', placeholder: "<?= $this->translate("Select Audit round(s)"); ?>" });
 
 	});
 
@@ -1661,11 +1641,7 @@ $config = $this->GlobalConfigHelper();
 				},
 				function(data) {
 					$('.districtFilter').html(data);
-					new TomSelect('#district', {
-						plugins: ['remove_button'],
-						placeholder: "<?= $this->translate("Select District(s)"); ?>",
-						maxItems: null
-					});
+					$('#district').mentat({ width: '100%', placeholder: "<?= $this->translate("Select District(s)"); ?>" });
 				});
 		} else {
 			$('#district').html('');

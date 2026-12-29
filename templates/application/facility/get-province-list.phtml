@@ -33,8 +33,6 @@
 		overflow-x: hidden;
 	}
 </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.4.1/dist/css/tom-select.bootstrap4.min.css" type="text/css" />
-<script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.1/dist/js/tom-select.complete.min.js" type="text/javascript"></script>
 <div class="main-content">
 	<div class="widget widget-fullwidth widget-small" style="padding:5px;">
 		<div class="row">
@@ -126,11 +124,7 @@
 <script>
 	$(document).ready(function() {
 
-		new TomSelect('#facility', {
-			plugins: ['remove_button'],
-			placeholder: '<?= $this->translate('Please select Facility'); ?>',
-			maxItems: null
-		});
+		$('#facility').mentat({ width: '100%', placeholder: '<?= $this->translate('Please select Facility'); ?>' });
 	});
 
 	function mapProvinceFacility() {
