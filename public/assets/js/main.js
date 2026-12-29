@@ -349,17 +349,6 @@ var App = (function () {
         $(".am-scroller").nanoScroller();
       });
 
-      /*Tabs refresh hidden elements*/
-      $('.nav-tabs').on('shown.bs.tab', function (e) {
-        $(".am-scroller").nanoScroller();
-      });
-
-      /*Tooltips*/
-      $('[data-toggle="tooltip"]').tooltip();
-
-      /*Popover*/
-      $('[data-toggle="popover"]').popover();
-
       /*Bootstrap modal scroll top fix*/
       $('.modal').on('show.bs.modal', function () {
         $("html").addClass('am-modal-open');
