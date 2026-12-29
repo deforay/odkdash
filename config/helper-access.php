@@ -352,33 +352,13 @@ return array (
     array (
       0 => 
       array (
-        0 => 'Application\\Controller\\SpiV3Controller',
-        1 => 'edit',
-      ),
-      1 => 
-      array (
-        0 => 'Application\\Controller\\SpiV6Controller',
-        1 => 'edit',
-      ),
-      2 => 
-      array (
         0 => 'Application\\Controller\\UsersController',
         1 => 'add',
       ),
-      3 => 
-      array (
-        0 => 'Application\\Controller\\UsersController',
-        1 => 'change-password',
-      ),
-      4 => 
+      1 => 
       array (
         0 => 'Application\\Controller\\UsersController',
         1 => 'edit',
-      ),
-      5 => 
-      array (
-        0 => 'Application\\Controller\\UsersController',
-        1 => 'profile',
       ),
     ),
   ),
