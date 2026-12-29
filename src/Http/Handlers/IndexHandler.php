@@ -44,12 +44,12 @@ final class IndexHandler extends ActionHandler
     }
 
     /**
-     * The public map's points: the score and a location rounded to one
+     * The public map's points: the score level and a location rounded to one
      * decimal place, about 11 km. The page is public, so it shows where
      * audits scored what, not which lab scored it.
      *
      * @param list<array<string, mixed>> $audits
-     * @return list<array{latitude: float, longitude: float, score: float}>
+     * @return list<array{latitude: float, longitude: float, level: ?int}>
      */
     private static function mapPoints(array $audits): array
     {
@@ -61,7 +61,7 @@ final class IndexHandler extends ActionHandler
             $points[] = [
                 'latitude' => round((float) $audit['Latitude'], 1),
                 'longitude' => round((float) $audit['Longitude'], 1),
-                'score' => AuditScore::percent($audit['AUDIT_SCORE_PERCENTAGE'] ?? null),
+                'level' => AuditScore::level($audit['AUDIT_SCORE_PERCENTAGE'] ?? null),
             ];
         }
 

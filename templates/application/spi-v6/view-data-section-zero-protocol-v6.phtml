@@ -85,14 +85,14 @@
                     </div>
                   </div>
                   <div class="form-group">
-                    <label for="province" class="col-sm-2 control-label"><?= $this->translate('Province/District'); ?></label>
+                    <label for="province" class="col-sm-2 control-label"><?= $this->translate('Province'); ?></label>
                     <div class=" col-lg-4">
                       <select class="" id="province" multiple="multiple">
                         <?php
                         foreach ($levelNamesResult as $levelName) {
-                          if (trim($levelName['level_name']) != '') {
+                          if (trim((string) $levelName['province']) != '') {
                         ?>
-                            <option value="<?php echo $this->escapeHtml($levelName['level_name']); ?>"><?php echo $this->escapeHtml(ucwords($levelName['level_name'])); ?></option>
+                            <option value="<?php echo $this->escapeHtml($levelName['province']); ?>"><?php echo $this->escapeHtml(ucwords((string) $levelName['provinceName'])); ?></option>
                         <?php
                           }
                         }
@@ -111,6 +111,7 @@
                           <option value="2" <?php echo ($level == 'level2') ? 'selected="selected"' : ''; ?>>2</option>
                           <option value="3" <?php echo ($level == 'level3') ? 'selected="selected"' : ''; ?>>3</option>
                           <option value="4" <?php echo ($level == 'level4') ? 'selected="selected"' : ''; ?>>4</option>
+                          <option value="none" <?php echo ($level == 'none') ? 'selected="selected"' : ''; ?>><?= $this->translate('No score'); ?></option>
                         </select>
                       <?php
                       } else {
@@ -122,6 +123,7 @@
                           <option value="2">2</option>
                           <option value="3">3</option>
                           <option value="4">4</option>
+                          <option value="none"><?= $this->translate('No score'); ?></option>
                         </select>
                       <?php } ?>
                     </div>
@@ -281,6 +283,11 @@
             <td style="padding-left:1%;"><strong><?= $this->translate('Level 4<br>(90 and above)'); ?></strong></td>
             <td style="text-align:center;">:&nbsp;</td>
             <td id="level4"></td>
+            <td style="width:2%;"></td>
+            <td style="width:2%;background-color:#999999;"></td>
+            <td style="padding-left:1%;"><strong><?= $this->translate('No score'); ?></strong></td>
+            <td style="text-align:center;">:&nbsp;</td>
+            <td id="noScore"></td>
           </tr>
         </table>
       </div>
@@ -297,7 +304,7 @@
 <?= $this->partial('partials/date-ranges.phtml') ?>
 <script>
   $(document).ready(function() {
-    $('#province').mentat({ width: '100%', placeholder: 'Select Province/District(s)' });
+    $('#province').mentat({ width: '100%', placeholder: <?= \Application\Service\CommonService::jsonEncode($this->translate('Select Province')) ?> });
     initDateRange('#date');
     table = initList('#' + <?php echo \Application\Service\CommonService::jsonEncode($source); ?>, {
       url: "<?php echo $this->url('view-data-section-zero-protocol-v6'); ?>",
@@ -315,7 +322,7 @@
           testPoint: $("#testPoint").val(),
           testPointName: $("#testPointName").val(),
           level: $("#level").val(),
-          province: $("#province").val(),
+          ...listField('province', $("#province").val()),
           affiliation: $("#affiliation").val(),
           scoreLevel: $("#scoreLevel").val()
           <?php } ?>
@@ -326,12 +333,13 @@
         if ($source == 'apl180' || $source == 'apall' || $source == 'ap') { ?>
           $.unblockUI();
           $("#totalAudit").html(json.iTotalDisplayRecords);
-          $("#avgAuditScore").html(json.avgAuditScore + "%");
+          $("#avgAuditScore").html(json.avgAuditScore === null ? "-" : json.avgAuditScore + "%");
           $("#level0").html(json.levelZeroCount);
           $("#level1").html(json.levelOneCount);
           $("#level2").html(json.levelTwoCount);
           $("#level3").html(json.levelThreeCount);
           $("#level4").html(json.levelFourCount + "&nbsp;");
+          $("#noScore").html(json.noScoreCount + "&nbsp;");
         <?php } ?>
       },
       <?php if ($source == 'apl180' || $source == 'apall' || $source == 'ap') { ?>

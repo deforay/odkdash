@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Pdf;
 
+use App\Audit\AuditScore;
 use Application\Service\CommonService;
 use ArrayObject;
 
@@ -101,24 +102,20 @@ final class SpiAudit
         return '';
     }
 
-    /** The audit score as a percentage. */
-    public function score(string $field): float
+    /**
+     * The result line: the percentage and the level, or $noScore for an audit
+     * without a score. $levels holds the name of each level.
+     *
+     * @param array<int, string> $levels
+     */
+    public function result(string $field, string $label, array $levels, string $noScore): string
     {
-        return (float) ($this->audit[$field] ?? 0);
-    }
-
-    /** The level a score reaches, 0 to 4. */
-    public static function level(float $score): int
-    {
-        $score = round($score);
-
-        return match (true) {
-            $score >= 90 => 4,
-            $score >= 80 => 3,
-            $score >= 60 => 2,
-            $score >= 40 => 1,
-            default => 0,
-        };
+        $level = AuditScore::level($this->audit[$field] ?? null);
+        if ($level === null) {
+            return $label . ' = ' . $noScore;
+        }
+        return $label . ' = ' . AuditScore::shown($this->audit[$field]) . '%&nbsp;<span style="' . self::levelStyle($level) . '">&nbsp; '
+            . $levels[$level] . ' &nbsp;</span>';
     }
 
     /** The colours of a level, as CSS. */

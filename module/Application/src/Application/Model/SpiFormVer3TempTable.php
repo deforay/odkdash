@@ -91,7 +91,7 @@ class SpiFormVer3TempTable
             $row[] = CommonService::escapeHtml($aRow['testingpointtype']);
             $row[] = CommonService::escapeHtml($aRow['level'] . $level);
             $row[] = CommonService::escapeHtml($aRow['affiliation']);
-            $row[] = round((float) ($aRow['AUDIT_SCORE_PERCANTAGE'] ?? 0), 2);
+            $row[] = AuditScore::shown($aRow['AUDIT_SCORE_PERCANTAGE']);
             $row[] = CommonService::escapeHtml(ucwords($aRow['status']));
             $output['aaData'][] = $row;
         }

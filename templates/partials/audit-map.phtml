@@ -50,19 +50,8 @@
 		// visualize the markers on the map
 		<?php foreach ($allSubmissions as $row) {
 			if (is_numeric($row['Latitude'] ?? '') && is_numeric($row['Longitude'] ?? '')) {
-				$icon = $this->basePath('assets/img/map-points/dark-green.png');
-				$percent = \App\Audit\AuditScore::percent($row['AUDIT_SCORE_PERCANTAGE'] ?? $row['AUDIT_SCORE_PERCENTAGE'] ?? null);
-				if ($percent >= 90) {
-					$icon = $this->basePath('assets/img/map-points/dark-green.png');
-				} else if ($percent >= 80 && $percent < 90) {
-					$icon = $this->basePath('assets/img/map-points/light-green.png');
-				} else if ($percent >= 60 && $percent < 80) {
-					$icon = $this->basePath('assets/img/map-points/yellow.png');
-				} else if ($percent >= 40 && $percent < 60) {
-					$icon = $this->basePath('assets/img/map-points/orange.png');
-				} else {
-					$icon = $this->basePath('assets/img/map-points/red.png');
-				}
+				$level = \App\Audit\AuditScore::level($row['AUDIT_SCORE_PERCANTAGE'] ?? $row['AUDIT_SCORE_PERCENTAGE'] ?? null);
+				$icon = $this->basePath('assets/img/map-points/' . \App\Audit\AuditScore::mapPoint($level));
 		?>
 				var marker = L.marker([<?php echo \Application\Service\CommonService::jsonEncode($row['Latitude']); ?>, <?php echo \Application\Service\CommonService::jsonEncode($row['Longitude']); ?>], {
 						icon: new LeafIcon({

@@ -2,6 +2,7 @@
 
 namespace Application\Model;
 
+use App\Audit\AuditScore;
 use App\Audit\FormChoice;
 use Application\Session\Container;
 use Application\Service\CommonService;
@@ -109,16 +110,9 @@ class SpiFormVer3DownloadTable
             }
 
             if (isset($queryResult['AUDIT_SCORE_PERCANTAGE']) && $queryResult['AUDIT_SCORE_PERCANTAGE'] != '') {
-                if ($queryResult['AUDIT_SCORE_PERCANTAGE'] == 0) {
-                    $where[] = "FLOOR(spiv3.AUDIT_SCORE_PERCANTAGE + 0.5) < 40";
-                } elseif ($queryResult['AUDIT_SCORE_PERCANTAGE'] == 1) {
-                    $where[] = "FLOOR(spiv3.AUDIT_SCORE_PERCANTAGE + 0.5) >= 40 AND FLOOR(spiv3.AUDIT_SCORE_PERCANTAGE + 0.5) < 60";
-                } elseif ($queryResult['AUDIT_SCORE_PERCANTAGE'] == 2) {
-                    $where[] = "FLOOR(spiv3.AUDIT_SCORE_PERCANTAGE + 0.5) >= 60 AND FLOOR(spiv3.AUDIT_SCORE_PERCANTAGE + 0.5) < 80";
-                } elseif ($queryResult['AUDIT_SCORE_PERCANTAGE'] == 3) {
-                    $where[] = "FLOOR(spiv3.AUDIT_SCORE_PERCANTAGE + 0.5) >= 80 AND FLOOR(spiv3.AUDIT_SCORE_PERCANTAGE + 0.5) < 90";
-                } elseif ($queryResult['AUDIT_SCORE_PERCANTAGE'] == 4) {
-                    $where[] = "FLOOR(spiv3.AUDIT_SCORE_PERCANTAGE + 0.5) >= 90";
+                $band = AuditScore::filter('spiv3.AUDIT_SCORE_PERCANTAGE', $queryResult['AUDIT_SCORE_PERCANTAGE']);
+                if ($band !== null) {
+                    $where[] = $band;
                 }
             }
             $result = $this->db->fetchAllAssociative(

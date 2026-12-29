@@ -146,6 +146,7 @@
                           <option value="2" <?php echo ($level == 'level2') ? 'selected="selected"' : ''; ?>>2</option>
                           <option value="3" <?php echo ($level == 'level3') ? 'selected="selected"' : ''; ?>>3</option>
                           <option value="4" <?php echo ($level == 'level4') ? 'selected="selected"' : ''; ?>>4</option>
+                          <option value="none" <?php echo ($level == 'none') ? 'selected="selected"' : ''; ?>><?= $this->translate('No score'); ?></option>
                         </select>
                         <?php
                       } else {
@@ -157,6 +158,7 @@
                           <option value="2">2</option>
                           <option value="3">3</option>
                           <option value="4">4</option>
+                          <option value="none"><?= $this->translate('No score'); ?></option>
                         </select>
                       <?php } ?>
                     </div>
@@ -331,6 +333,11 @@
           <td style="padding-left:1%;"><strong><?= $this->translate('Level 4<br>(90 and above)'); ?></strong></td>
           <td style="text-align:center;">:&nbsp;</td>
           <td id="level4"></td>
+          <td style="width:2%;"></td>
+          <td style="width:2%;background-color:#999999;"></td>
+          <td style="padding-left:1%;"><strong><?= $this->translate('No score'); ?></strong></td>
+          <td style="text-align:center;">:&nbsp;</td>
+          <td id="noScore"></td>
         </tr>
       </table>
     </div>
@@ -347,6 +354,22 @@
 <?= $this->partial('partials/date-ranges.phtml') ?>
 <script>
   $(document).ready(function () {
+
+    // The score chart of the dashboard passes its filters in the address.
+    var query = new URLSearchParams(location.search);
+    $("#auditRndNo").val(query.get('auditRndNo') || '');
+    $("#level").val(query.get('siteLevel') || '');
+    $("#affiliation").val(query.get('affiliation') || '');
+    $("#testPoint").val(query.get('testPoint') || '');
+    ['country', 'province', 'district'].forEach(function (name) {
+      $('#' + name).val(query.getAll(name + '[]'));
+    });
+
+    // Kept until the names of the type are loaded, for the first list.
+    if (query.get('testPointName')) {
+      $('.testPointNameSection').append($('<input type="hidden" id="testPointName">').val(query.get('testPointName')));
+      getTestingPointTypeNames(query.get('testPointName'));
+    }
 
     $("#country").mentat({
       width: '100%',
@@ -396,12 +419,13 @@
         if ($source == 'apl180' || $source == 'apall' || $source == 'ap') { ?>
           $.unblockUI();
           $("#totalAudit").html(json.iTotalDisplayRecords);
-          $("#avgAuditScore").html(json.avgAuditScore + "%");
+          $("#avgAuditScore").html(json.avgAuditScore === null ? "-" : json.avgAuditScore + "%");
           $("#level0").html(json.levelZeroCount);
           $("#level1").html(json.levelOneCount);
           $("#level2").html(json.levelTwoCount);
           $("#level3").html(json.levelThreeCount);
           $("#level4").html(json.levelFourCount + "&nbsp;");
+          $("#noScore").html(json.noScoreCount + "&nbsp;");
         <?php } ?>
       },
       <?php if ($source == 'apl180' || $source == 'apall' || $source == 'ap') { ?>
@@ -430,14 +454,27 @@
     table.draw();
   }
 
-  function getTestingPointTypeNames() {
+  var nameRequest = 0;
+
+  // Selects the name in selected, if any.
+  function getTestingPointTypeNames(selected) {
     $.blockUI();
     var testingPointType = $('#testPoint').val();
+    var request = ++nameRequest;
+    if (!selected) {
+      $('.testPointNameSection').html('');
+    }
     $.post("<?php echo $this->url('spi-v6-form', array('action' => 'get-testing-point-type-names')); ?>", {
       testingPointType: testingPointType
     },
       function (data) {
+        if (request !== nameRequest) {
+          return;
+        }
         $('.testPointNameSection').html(data);
+        if (selected) {
+          $('#testPointName').val(selected);
+        }
         $.unblockUI();
       });
   }

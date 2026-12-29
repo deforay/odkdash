@@ -1095,6 +1095,9 @@ msgstr "Organização baseada na fé"
 msgid "Non-governmental organization"
 msgstr "Organização não governamental"
 
+msgid "No score"
+msgstr "Sem pontuação"
+
 #: ../view/application/dashboard-v5/index.phtml:167
 #: ../view/application/dashboard-v6/index.phtml:182
 #: ../view/application/dashboard/index.phtml:164

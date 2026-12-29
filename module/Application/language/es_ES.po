@@ -1157,6 +1157,9 @@ msgstr "Organización religiosa"
 msgid "Non-governmental organization"
 msgstr "Organización no gubernamental"
 
+msgid "No score"
+msgstr "Sin puntuación"
+
 #: ../view/application/dashboard-v5/index.phtml:167
 #: ../view/application/dashboard-v6/index.phtml:182
 #: ../view/application/dashboard/index.phtml:164

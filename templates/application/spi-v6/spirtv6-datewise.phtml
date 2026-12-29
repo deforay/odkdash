@@ -1,5 +1,8 @@
+<script>
+	// The dates that the server used, which are the last 30 days when the request had none.
+	scoreFilters.dateRange = <?= \Application\Service\CommonService::jsonEncode($this->humanReadableDateFormat($perflast30[0]['oldestDate']) . ' - ' . $this->humanReadableDateFormat($perflast30[0]['newestDate'])); ?>;
+</script>
 <?php
-//\Zend\Debug\Debug::dump($perflast30);die;
 if ($perflast30[0]['totalDataPoints'] > 0) {
 ?>
 	<div class="row chart-container">
@@ -57,39 +60,40 @@ if ($perflast30[0]['totalDataPoints'] > 0) {
 					color: color1,
 					name: "<?= $this->translate('Level 0 (Below 40)'); ?>",
 					number: "<?= $this->translate('No. of Audits') . " " . $perflast30[0]['level0']; ?>",
-					url: '/view-data?source=ap&level=level0&drange=' + $("#spiRTv3").val()
+					url: scoreListUrl(0)
 				},
 				{
 					y: <?php echo $perflast30[0]['level1']; ?>,
 					color: color2,
 					name: "<?= $this->translate('Level 1 (40-59)'); ?>",
 					number: "<?php echo $this->translate('No. of Audits') . " " . $perflast30[0]['level1']; ?>",
-					url: '/view-data?source=ap&level=level1&drange=' + $("#spiRTv3").val()
+					url: scoreListUrl(1)
 				},
 				{
 					y: <?php echo $perflast30[0]['level2']; ?>,
 					color: color3,
 					name: "<?= $this->translate('Level 2 (60-79)'); ?>",
 					number: "<?php echo $this->translate('No. of Audits') . " " . $perflast30[0]['level2']; ?>",
-					url: '/view-data?source=ap&level=level2&drange=' + $("#spiRTv3").val()
+					url: scoreListUrl(2)
 				},
 				{
 					y: <?php echo $perflast30[0]['level3']; ?>,
 					color: color4,
 					name: "<?= $this->translate('Level 3 (80-89)'); ?>",
 					number: "<?php echo $this->translate('No. of Audits') . " " . $perflast30[0]['level3']; ?>",
-					url: '/view-data?source=ap&level=level3&drange=' + $("#spiRTv3").val()
+					url: scoreListUrl(3)
 				},
 				{
 					y: <?php echo $perflast30[0]['level4']; ?>,
 					color: color5,
 					name: "<?= $this->translate('Level 4 (90 and above)'); ?>",
 					number: "<?php echo $this->translate('No. of Audits') . " " . $perflast30[0]['level4']; ?>",
-					url: '/view-data?source=ap&level=level4&drange=' + $("#spiRTv3").val()
+					url: scoreListUrl(4)
 				},
 
 			];
-			<?php $total = $perflast30[0]['level0'] + $perflast30[0]['level1'] + $perflast30[0]['level2'] + $perflast30[0]['level3'] + $perflast30[0]['level4']; ?>
+			<?= $this->partial('partials/no-score-slice', ['audits' => (int) $perflast30[0]['noScore'], 'url' => "scoreListUrl('none')"]) ?>
+			<?php $total = $perflast30[0]['level0'] + $perflast30[0]['level1'] + $perflast30[0]['level2'] + $perflast30[0]['level3'] + $perflast30[0]['level4'] + $perflast30[0]['noScore']; ?>
 			$('#widget-top-2').highcharts({
 				chart: {
 					plotBackgroundColor: null,
@@ -141,7 +145,7 @@ if ($perflast30[0]['totalDataPoints'] > 0) {
 					point: {
 						events: {
 							click: function(e) {
-								window.open(e.point.url, '_blank');
+								openList(e.point.url);
 								e.preventDefault();
 							}
 						}

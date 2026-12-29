@@ -19,6 +19,7 @@ $levels = [
     ['yellow', $this->translate('Level 2 (60-79)'), $result['levelTwoCount']],
     ['#8DD63E', $this->translate('Level 3 (80-89)'), $result['levelThreeCount']],
     ['#528A16', $this->translate('Level 4 (90 and above)'), $result['levelFourCount']],
+    ['#999999', $this->translate('No score'), $result['noScoreCount']],
 ];
 ?>
 <table class="grid">
@@ -76,7 +77,7 @@ foreach (array_chunk($result['aaData'], 200) as $rows) { ?>
     <tr>
         <td style="width: 45%;">
             <b><?= $this->translate('No.of Audit(s)') ?>:</b> <?= count($result['aaData']) ?><br>
-            <b><?= $this->translate('Avg. Audit Score') ?>:</b> <?= $result['avgAuditScore'] ?>
+            <b><?= $this->translate('Avg. Audit Score') ?>:</b> <?= $result['avgAuditScore'] ?? '-' ?>
         </td>
         <td style="width: 55%;">
             <?php foreach ($levels as [$colour, $level, $count]) { ?>

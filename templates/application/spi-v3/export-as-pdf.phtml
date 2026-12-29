@@ -21,7 +21,7 @@ echo $this->partial('application/pdf-audit-list', [
         $this->translate('Affiliation') => $argument['affiliation'] ?? '',
         $this->translate('Province') => $argument['province'] ?? '',
         $this->translate('District') => $argument['district'] ?? '',
-        $this->translate('Score Level') => $argument['scoreLevel'] ?? '',
+        $this->translate('Score Level') => ($argument['scoreLevel'] ?? '') === \App\Audit\AuditScore::NO_SCORE ? $this->translate('No score') : $argument['scoreLevel'] ?? '',
         $this->translate('Type Of Testing Point') => $argument['testPoint'] ?? '',
     ],
     'charts' => [],
