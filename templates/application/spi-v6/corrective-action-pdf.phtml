@@ -6,11 +6,11 @@
  * $formData is the audit, and $configData the global settings.
  */
 
-use App\Pdf\SpiV6Audit;
+use App\Pdf\SpiAudit;
 
-$audit = new SpiV6Audit($formData, $configData['language']);
+$audit = new SpiAudit($formData, $configData['language'], 6);
 $score = $audit->score('AUDIT_SCORE_PERCENTAGE_ROUNDED');
-$level = SpiV6Audit::level($score);
+$level = SpiAudit::level($score);
 
 // The score and the meaning of each level.
 $levels = [
@@ -21,7 +21,7 @@ $levels = [
     ['90% ' . $this->translate('or higher'), $this->translate('Eligible to national site certification')],
 ];
 ?>
-<?= $this->partial('application/spi-v6/pdf-facility', ['audit' => $audit, 'showRecency' => true]) ?>
+<?= $this->partial('application/pdf-audit-facility', ['audit' => $audit, 'showRecency' => true]) ?>
 
 <h2><?= $this->translate("PART C: SCORING CRITERIA") ?></h2>
 <p><?= $this->translate("Each element marked will be assigned a point value: • Items marked “Yes” receive 1 point each. • Items marked “Partial”
@@ -38,7 +38,7 @@ $levels = [
     </tr>
     <?php foreach ($levels as $number => [$range, $meaning]) { ?>
         <tr>
-            <td style="<?= SpiV6Audit::levelStyle($number) ?>"><?= $this->translate("Level") . ' ' . $number ?></td>
+            <td style="<?= SpiAudit::levelStyle($number) ?>"><?= $this->translate("Level") . ' ' . $number ?></td>
             <td><?= $range ?></td>
             <td><?= $meaning ?></td>
         </tr>
@@ -61,12 +61,12 @@ $levels = [
             <?= $this->translate("Total points scored (exclude N/A)") . ' = ' . $audit->value('FINAL_AUDIT_SCORE') ?><br>
             <?= $this->translate("Total score expected") . ' = ' . $audit->value('MAX_AUDIT_SCORE') ?><br>
             <?= $this->translate("% Score") . ' = ' . round($score, 2) ?>%
-            &nbsp;<span style="<?= SpiV6Audit::levelStyle($level) ?>">&nbsp; <?= $this->translate("Level $level") ?> &nbsp;</span>
+            &nbsp;<span style="<?= SpiAudit::levelStyle($level) ?>">&nbsp; <?= $this->translate("Level $level") ?> &nbsp;</span>
         </td>
     </tr>
 </table>
 
-<?= $this->partial('application/spi-v6/pdf-actions', [
+<?= $this->partial('application/pdf-audit-actions', [
     'audit' => $audit,
     'headings' => [
         'section' => $this->translate("Section No."),

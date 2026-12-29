@@ -1,153 +1,46 @@
 <?php
-use Application\Service\FpdiExtends;
-use Application\Service\TcpdfExtends;
+
+/**
+ * The v3 audit list, as the HTML that ReportPdf prints.
+ *
+ * $result is the list, and $argument the filters chosen on the page.
+ */
+
 use Application\Service\CommonService;
 
-// Check if the template_file is set in $configData
-if (isset($configData['template_file']) && !empty($configData['template_file'])) {
-    // Use FpdiExtends if the template_file is provided
-    $pdf = new FpdiExtends('P', 'mm', 'A3', true, 'UTF-8', false, false);
-    $pdf->setParams($configData['template_file']);
-} else {
-    // Use TCPDF as a fallback when template_file is not provided
-    $pdf = new TcpdfExtends(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
-    $pdf->setSchemeName(ucwords($configData['header']), $configData['logo']);
+$dateRange = (string) ($argument['dateRange'] ?? '');
+if ($dateRange === '') {
+    $dateRange = CommonService::humanReadableDateFormat($result['eDate']) . ' - ' . date('d-M-Y');
 }
-// set document information
-$pdf->SetCreator(PDF_CREATOR);
-$pdf->SetAuthor('ODK DASHBOARD');
-$pdf->SetTitle('SPI-RT Checklist');
-$pdf->SetSubject('SPI-RT 3.0 Checklist');
 
-// set default header data
-$pdf->SetHeaderData(PDF_HEADER_LOGO, PDF_HEADER_LOGO_WIDTH, PDF_HEADER_TITLE, PDF_HEADER_STRING);
-
-// set header and footer fonts
-$pdf->setHeaderFont(array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
-$pdf->setFooterFont(array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
-
-// set default monospaced font
-$pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
-
-// set margins
-// $pdf->SetMargins(PDF_MARGIN_LEFT, 50, PDF_MARGIN_RIGHT);
-$pdf->SetMargins(32, 52, 27);
-$pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
-$pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
-
-// set auto page breaks
-$pdf->SetAutoPageBreak(TRUE, 70);
-
-// set image scale factor
-$pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
-
-
-
-// set font
-$pdf->SetFont('times', '', 10);
-
-// add a page
-
-$pdf->AddPage('P');
-
-if ($argument['dateRange'] == '') {
-    $argument['dateRange'] = CommonService::humanReadableDateFormat($result['eDate']) . " - " . date('d-M-Y');
-}
-if ($argument['auditRndNo'] == '') {
-    $argument['auditRndNo'] = "All";
-}
-if ($argument['level'] == '') {
-    $argument['level'] = "All";
-}
-if ($argument['affiliation'] == '') {
-    $argument['affiliation'] = "All";
-}
-if ($argument['province'] == '') {
-    $argument['province'] = "All";
-} else if (is_array($argument['province'])) {
-    $argument['province'] = implode(",", $argument['province'] ?? []);
-}
-if ($argument['district'] == '') {
-    $argument['district'] = "All";
-} else if (is_array($argument['district'])) {
-    $argument['district'] = implode(",", $argument['district'] ?? []);
-}
-if ($argument['scoreLevel'] == '') {
-    $argument['scoreLevel'] = "All";
-}
-if ($argument['testPoint'] == '') {
-    $argument['testPoint'] = "All";
-}
-$filter = '';
-$filter .= "<tr><td><b>" . $this->translate('Date Range') . "</b>: " . \Application\Service\CommonService::escapeHtml($argument['dateRange']) . "</td><td><b>" . $this->translate('Audit Round Number') . "</b>: " . \Application\Service\CommonService::escapeHtml($argument['auditRndNo']) . "</td><td><b>" . $this->translate('Level') . " </b>: " . \Application\Service\CommonService::escapeHtml($argument['level']) . "</td></tr>";
-$filter .= "<tr><td><b>" . $this->translate('Affiliation') . "</b>: " . \Application\Service\CommonService::escapeHtml($argument['affiliation']) . "</td><td><b>" . $this->translate('Province') . "</b>: " . \Application\Service\CommonService::escapeHtml($argument['province']) . "</td><td><b>" . $this->translate('District') . " </b>: " . \Application\Service\CommonService::escapeHtml($argument['district']) . "</td></tr>";
-$filter .= "<tr><td><b>" . $this->translate('Score Level') . "</b>: " . \Application\Service\CommonService::escapeHtml($argument['scoreLevel']) . "</td><td><b>" . $this->translate('Type Of Testing Point') . "</b>: " . \Application\Service\CommonService::escapeHtml($argument['testPoint']) . "</td></tr>";
-$partA = '';
-$partA .= '<table border="1" cellspacing="0" cellpadding="5" style="width:97%;" >' . $filter . '</table>';
-$pdf->writeHTML($partA, true, 0, true, 0);
-$h = $pdf->getY();
-
-if ($h < 52) {
-    $style1 = "height:470px;width:500px;";
-    $style2 = "height:460px;width:450px;";
-} else {
-    $diff = $h - 52;
-    $h1 = 450 - ($diff * 3.5);
-    $h2 = 440 - ($diff * 3.5);
-    $style1 = "height:" . $h1 . "px;width:500px;";
-    $style2 = "height:" . $h2 . "px;width:450px;";
-}
-$pdfContent = '';
-$pdfContent .= '<table style="background-color:#fff;margin-bottom:20px;width:100%;">';
-$pdfContent .= '<tr>';
-$pdfContent .= '<td><img style="' . $style1 . '" src="' . CommonService::tempImage('radar.png') . '" alt="PDF" /></td>';
-$pdfContent .= '<td><img style="' . $style2 . '" src="' . CommonService::tempImage('piechart.png') . '" alt="PDF" /></td>';
-$pdfContent .= '</tr>';
-$pdfContent .= '</table>';
-
-$pdf->writeHTML($pdfContent, true, 0, true, 0);
-
-$testingResult = '<table border="1" BORDERCOLOR=RED cellspacing="0" cellpadding="5" >';
-$testingResult .= '<tr style="background-color:#3598DC;color:#fff;text-align:center">';
-$testingResult .= '<th><b>' . $this->translate('Facility Name') . '</b></th><th><b>' . $this->translate('Audit Round Number') . '</b></th><th><b>' . $this->translate('Audit Date') . '</b></th><th><b>' . $this->translate('Testing Point Name') . '</b></th><th><b>' . $this->translate('Testing Point Type') . '</b></th><th><b>' . $this->translate('Level') . '</b></th><th><b>' . $this->translate('Affiliation') . '</b></th><th><b>' . $this->translate('Personnel Training & Certification') . '</b></th><th><b>' . $this->translate('Physical') . '</b></th><th><b><' . $this->translate('Safety') . '</b></th><th><b>' . $this->translate('Pre-Testing') . '</b></th><th><b>' . $this->translate('Testing') . '</b></th><th><b>' . $this->translate('Post-Testing') . '</b></th><th><b>' . $this->translate('External QA') . '</b></th><th><b>' . $this->translate('Total(%)') . '</b></th>';
-$testingResult .= '</tr>';
-//var_dump($result['aaData']);die;
-foreach ($result['aaData'] as $aRow) {
-    $testingResult .= '<tr style="border:1px solid #dddddd;">';
-    $testingResult .= '<td>' . $aRow[1] . '</td><td>' . $aRow[4] . '</td><td>' . $aRow[5] . '</td><td>' . $aRow[6] . '</td><td>' . $aRow[7] . '</td><td>' . $aRow[8] . '</td><td>' . $aRow[9] . '</td><td>' . $aRow[13] . '</td><td>' . $aRow[14] . '</td><td>' . $aRow[15] . '</td><td>' . $aRow[16] . '</td><td>' . $aRow[17] . '</td><td>' . $aRow[18] . '</td><td>' . $aRow[19] . '</td><td>' . $aRow[10] . '</td>';
-    $testingResult .= '</tr>';
-}
-$testingResult .= '</table>';
-
-$pdf->writeHTML($testingResult, true, 0, true, 0);
-
-$testingResultAvg = '';
-$testingResultAvg .= '<table style="background-color:#fff;margin-bottom:20px;font-size:13px;">';
-$testingResultAvg .= '<tr>';
-$testingResultAvg .= '<td style="width:25%;">&nbsp;<strong>' . $this->translate('No.of Audit(s):') . '&nbsp;</strong>' . count($result['aaData']) . '</td>';
-$testingResultAvg .= '<td style="padding-left:1%;width:25%;"><strong>' . $this->translate('Avg. Audit Score:') . '&nbsp;</strong>' . $result['avgAuditScore'] . '</td>';
-$testingResultAvg .= '<td style="width:1%;"></td>';
-$testingResultAvg .= '<td style="width:1%;background-color:red;"></td>';
-$testingResultAvg .= '<td style="padding-left:1%;width:25%;"><strong>' . $this->translate('Level 0(Below 40):') . '&nbsp;</strong>' . $result['levelZeroCount'] . '</td>';
-$testingResultAvg .= '<td style="width:1%;"></td>';
-$testingResultAvg .= '<td style="width:1%;background-color:orange;"></td>';
-$testingResultAvg .= '<td style="padding-left:1%;width:25%;"><strong>' . $this->translate('Level 1') . '(40-59):&nbsp;</strong>' . $result['levelOneCount'] . '</td>';
-$testingResultAvg .= '</tr>';
-$testingResultAvg .= '<tr>';
-$testingResultAvg .= '<td colspan="4"><br/></td>';
-$testingResultAvg .= '</tr>';
-$testingResultAvg .= '<tr>';
-$testingResultAvg .= '<td style="width:1%;background-color:yellow;"></td>';
-$testingResultAvg .= '<td style="padding-left:1%;width:25%;"><strong>' . $this->translate('Level 2') . '(60-79):&nbsp;</strong>' . $result['levelTwoCount'] . '</td>';
-$testingResultAvg .= '<td style="width:1%;background-color:#8DD63E;"></td>';
-$testingResultAvg .= '<td style="padding-left:0%;width:25%;"><strong>' . $this->translate('Level 3') . '(80-89):&nbsp;</strong>' . $result['levelThreeCount'] . '</td>';
-$testingResultAvg .= '<td style="width:1%;background-color:#528A16;"></td>';
-$testingResultAvg .= '<td style="padding-left:0%;width:25%;"><strong>' . $this->translate('Level 4') . '(90 and above):&nbsp;</strong>' . $result['levelFourCount'] . '</td>';
-$testingResultAvg .= '</tr>';
-$testingResultAvg .= '</table>';
-$pdf->writeHTML($testingResultAvg, true, 0, true, 0);
-
-$fileName = "SPI-RT-Summary-" . date('d-m-y-h-i-s') . ".pdf";
-$filePath = CommonService::downloadFile($fileName);
-$pdf->Output($filePath, "F");
-echo $fileName;
+echo $this->partial('application/pdf-audit-list', [
+    'filters' => [
+        $this->translate('Date Range') => $dateRange,
+        $this->translate('Audit Round Number') => $argument['auditRndNo'] ?? '',
+        $this->translate('Level') => $argument['level'] ?? '',
+        $this->translate('Affiliation') => $argument['affiliation'] ?? '',
+        $this->translate('Province') => $argument['province'] ?? '',
+        $this->translate('District') => $argument['district'] ?? '',
+        $this->translate('Score Level') => $argument['scoreLevel'] ?? '',
+        $this->translate('Type Of Testing Point') => $argument['testPoint'] ?? '',
+    ],
+    'charts' => [],
+    'columns' => [
+        $this->translate('Facility Name') => [1, 11],
+        $this->translate('Audit Round Number') => [4, 5],
+        $this->translate('Audit Date') => [5, 7],
+        $this->translate('Testing Point Name') => [6, 8],
+        $this->translate('Testing Point Type') => [7, 7],
+        $this->translate('Level') => [8, 7],
+        $this->translate('Affiliation') => [9, 8],
+        $this->translate('Personnel Training & Certification') => [13, 8],
+        $this->translate('Physical') => [14, 6],
+        $this->translate('Safety') => [15, 5],
+        $this->translate('Pre-Testing') => [16, 6],
+        $this->translate('Testing') => [17, 6],
+        $this->translate('Post-Testing') => [18, 6],
+        $this->translate('External QA') => [19, 6],
+        $this->translate('Total(%)') => [10, 4],
+    ],
+    'result' => $result,
+]);

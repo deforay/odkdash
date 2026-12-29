@@ -65,30 +65,49 @@ final class SpiV3Handler extends ActionHandler
         ]);
     }
 
-    /** The audit as a PDF. The template sends it with its own headers. */
+    /** The audit as a PDF. The email page posts here instead, to save the PDF for its email. */
     public function downloadPdfAction(ServerRequestInterface $request): ResponseInterface
     {
-        $configData = $this->commonService->getGlobalConfigDetails();
-        if ($this->isPost($request)) {
-            $params = $this->post($request);
-            return $this->respond->output('application/spi-v3/download-pdf', [
-                'formData' => $this->odkFormService->getFormData($params['auditId']),
-                'configData' => $configData,
-                'tempId' => $params['tempId'],
-            ]);
+        $forEmail = $this->isPost($request);
+        $params = $this->post($request);
+        $formData = $forEmail
+            ? $this->odkFormService->getFormData($params['auditId'], 'no')
+            : $this->odkFormService->getFormData($this->routeParam($request, 'id'), 'yes');
+        if (empty($formData)) {
+            return $this->respond->status(404);
         }
-        return $this->respond->output('application/spi-v3/download-pdf', [
-            'formData' => $this->odkFormService->getFormData($this->routeParam($request, 'id'), 'yes'),
-            'configData' => $configData,
-        ]);
+        $template = 'application/pdf-audit';
+        $variables = [
+            'formData' => $formData,
+            'version' => 3,
+            'configData' => $this->commonService->getGlobalConfigDetails(),
+        ];
+        $title = 'SPI-RT Checklist';
+        // The audit id keeps two PDFs made in the same second apart.
+        $fileName = 'SPI-RT-CHECKLIST-' . (int) $formData['id'] . '-' . date('d-M-Y-H-i-s') . '.pdf';
+        if (!$forEmail) {
+            return $this->respond->pdf($template, $variables, $title, $fileName);
+        }
+        CommonService::saveFile(
+            CommonService::tempFolder('audit-email' . DIRECTORY_SEPARATOR . (int) $params['tempId']) . DIRECTORY_SEPARATOR . $fileName,
+            $this->respond->renderPdf($template, $variables, $title)
+        );
+
+        return $this->respond->html('');
     }
 
+    /** The corrective actions as a PDF. */
     public function correctiveActionPdfAction(ServerRequestInterface $request): ResponseInterface
     {
-        return $this->respond->output('application/spi-v3/corrective-action-pdf', [
-            'formData' => $this->odkFormService->getFormData($this->routeParam($request, 'id'), 'yes'),
+        $formData = $this->odkFormService->getFormData($this->routeParam($request, 'id'), 'yes');
+        if (empty($formData)) {
+            return $this->respond->status(404);
+        }
+
+        return $this->respond->pdf('application/spi-v3/corrective-action-pdf', [
+            'formData' => $formData,
             'configData' => $this->commonService->getGlobalConfigDetails(),
-        ]);
+        ], 'SPI-RT Checklist', 'SPI-RT-CHECKLIST-' . date('d-M-Y-H-i-s') . '.pdf');
     }
 
     /** The redirect after saving is a literal path, as before. */
@@ -239,27 +258,17 @@ final class SpiV3Handler extends ActionHandler
         ]);
     }
 
-    public function downloadSpiderChartAction(ServerRequestInterface $request): ResponseInterface
-    {
-        if (!$this->isPost($request)) {
-            return $this->fallback('download-spider-chart');
-        }
-        return $this->respond->fragment('application/spi-v3/download-spider-chart', [
-            'configData' => $this->commonService->getGlobalConfigDetails(),
-        ]);
-    }
-
     public function exportAsPdfAction(ServerRequestInterface $request): ResponseInterface
     {
         if (!$this->isPost($request)) {
             return $this->fallback('export-as-pdf');
         }
         $params = $this->post($request);
-        return $this->respond->fragment('application/spi-v3/export-as-pdf', [
+        return $this->respond->pdfFileName('application/spi-v3/export-as-pdf', [
             'result' => $this->odkFormService->getAllSubmissionsDetails($params),
             'configData' => $this->commonService->getGlobalConfigDetails(),
             'argument' => $params,
-        ]);
+        ], 'SPI-RT Checklist', 'SPI-RT-Summary-' . date('d-m-y-H-i-s') . '.pdf');
     }
 
     public function duplicateAction(ServerRequestInterface $request): ResponseInterface

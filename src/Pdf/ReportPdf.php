@@ -77,7 +77,10 @@ final class ReportPdf
             $mpdf->SetPageTemplate($mpdf->importPage(1));
         }
         $mpdf->SetHTMLFooter('<div style="text-align: center; font-size: 7.5pt;">Page {PAGENO}/{nbpg}</div>');
-        $mpdf->WriteHTML(self::safe($body), HTMLParserMode::HTML_BODY);
+        $body = self::safe($body);
+        // mPDF refuses HTML that is longer than this limit, and the list of all audits can be.
+        ini_set('pcre.backtrack_limit', (string) max((int) ini_get('pcre.backtrack_limit'), 2 * strlen($body)));
+        $mpdf->WriteHTML($body, HTMLParserMode::HTML_BODY);
 
         return $mpdf->Output('', Destination::STRING_RETURN);
     }

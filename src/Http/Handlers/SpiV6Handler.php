@@ -86,8 +86,12 @@ final class SpiV6Handler extends ActionHandler
         if (empty($formData)) {
             return $this->respond->status(404);
         }
-        $template = 'application/spi-v6/download-pdf';
-        $variables = ['formData' => $formData, 'configData' => $this->commonService->getGlobalConfigDetails()];
+        $template = 'application/pdf-audit';
+        $variables = [
+            'formData' => $formData,
+            'version' => 6,
+            'configData' => $this->commonService->getGlobalConfigDetails(),
+        ];
         $title = 'SPI-RRT Checklist';
         // The audit id keeps two PDFs made in the same second apart.
         $fileName = 'SPI-RRT-CHECKLIST-' . (int) $formData['id'] . '-' . date('d-M-Y-H-i-s') . '.pdf';
@@ -277,36 +281,6 @@ final class SpiV6Handler extends ActionHandler
         ]);
     }
 
-    public function downloadSpiderChartAction(ServerRequestInterface $request): ResponseInterface
-    {
-        if (!$this->isPost($request)) {
-            return $this->fallback('download-spider-chart');
-        }
-        return $this->respond->fragment('application/spi-v6/download-spider-chart', [
-            'configData' => $this->commonService->getGlobalConfigDetails(),
-        ]);
-    }
-
-    public function downloadSectionZeroSpiderChartAction(ServerRequestInterface $request): ResponseInterface
-    {
-        if (!$this->isPost($request)) {
-            return $this->fallback('download-section-zero-spider-chart');
-        }
-        return $this->respond->fragment('application/spi-v6/download-section-zero-spider-chart', [
-            'configData' => $this->commonService->getGlobalConfigDetails(),
-        ]);
-    }
-
-    public function downloadSectionZeroProtocolSpiderChartAction(ServerRequestInterface $request): ResponseInterface
-    {
-        if (!$this->isPost($request)) {
-            return $this->fallback('download-section-zero-protocol-spider-chart');
-        }
-        return $this->respond->fragment('application/spi-v6/download-section-zero-protocol-spider-chart', [
-            'configData' => $this->commonService->getGlobalConfigDetails(),
-        ]);
-    }
-
     public function exportAsPdfAction(ServerRequestInterface $request): ResponseInterface
     {
         if (!$this->isPost($request)) {
@@ -314,17 +288,19 @@ final class SpiV6Handler extends ActionHandler
         }
         $params = $this->post($request);
         $result = $this->odkFormService->getAllSpiV6SubmissionsDetails($params);
-        // These draw the chart images the template reads from disk. Their
-        // return values are not used.
-        $this->odkFormService->getSpiV6PerformancePieChart($params);
-        $this->odkFormService->getSpiV6AuditRoundWiseDataChart($params);
-        $this->odkFormService->getSpiV6AuditRoundWiseS0DataChart($params);
-        $this->odkFormService->getSpiV6AuditRoundWiseD0DataChart($params);
-        return $this->respond->fragment('application/spi-v6/export-as-pdf', [
+        // Each of these draws a chart in the user's folder, and returns its file name.
+        $charts = $result['aaData'] === [] ? [] : array_filter([
+            $this->odkFormService->getSpiV6AuditRoundWiseDataChart($params),
+            $this->odkFormService->getSpiV6PerformancePieChart($params),
+            $this->odkFormService->getSpiV6AuditRoundWiseS0DataChart($params),
+            $this->odkFormService->getSpiV6AuditRoundWiseD0DataChart($params),
+        ]);
+        return $this->respond->pdfFileName('application/spi-v6/export-as-pdf', [
             'result' => $result,
             'configData' => $this->commonService->getGlobalConfigDetails(),
             'argument' => $params,
-        ]);
+            'charts' => $charts,
+        ], 'SPI-RRT Checklist', 'SPI-RRT-Summary-' . date('d-m-y-H-i-s') . '.pdf');
     }
 
     public function duplicateAction(ServerRequestInterface $request): ResponseInterface

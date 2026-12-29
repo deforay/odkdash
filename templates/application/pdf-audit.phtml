@@ -1,17 +1,18 @@
 <?php
 
 /**
- * The full v6 audit, as the HTML that ReportPdf prints.
+ * The full audit of v3 or v6, as the HTML that ReportPdf prints.
  *
- * $formData is the audit, and $configData the global settings. The bulk
+ * $formData is the audit, $version its version, and $configData the global settings. The bulk
  * download renders this with no one signed in, so it calls no view helper.
  */
 
-use App\Pdf\SpiV6Audit;
+use App\Pdf\SpiAudit;
 
-$audit = new SpiV6Audit($formData, $configData['language']);
-$score = $audit->score('AUDIT_SCORE_PERCENTAGE');
-$level = SpiV6Audit::level($score);
+$audit = new SpiAudit($formData, $configData['language'], $version);
+$isV3 = $version === 3;
+$score = $audit->score($isV3 ? 'AUDIT_SCORE_PERCANTAGE' : 'AUDIT_SCORE_PERCENTAGE');
+$level = SpiAudit::level($score);
 
 // Two labels hold a text on each line, and the report uses some of the lines.
 $summary = array_map('trim', explode("\n", $audit->label('SUMMARY/info17')));
@@ -41,7 +42,7 @@ $words = [
     'asterisk' => '*Those marked with an asterisk are only applicable to sites where sample retesting is performed.',
     'summation' => $summation[0],
     'siteType' => 'Site Type:',
-    'signature' => $audit->label('auditorSignature'),
+    'signature' => $audit->label($isV3 ? 'SUMMARY/info26' : 'auditorSignature'),
     'date' => 'Date (dd/mm/yyyy):',
 ];
 if ($audit->language === 'Portuguese') {
@@ -63,6 +64,10 @@ if ($audit->language === 'Portuguese') {
         'date' => 'Date (dd/mm/aaaa):',
     ] + $words;
 } elseif ($audit->language === 'Spanish') {
+    // The Spanish labels of v3 name the levels in English.
+    foreach (array_keys($levels) as $number) {
+        $levels[$number][0] = "Nivel $number";
+    }
     $levels[0][1] = 'Menos de 40%';
     $levels[4][1] = '90% a más';
     $words = [
@@ -91,11 +96,11 @@ if ($audit->language === 'Portuguese') {
 $sections = [
     ['PERSONAL', 'PER_G_1_', 'PERSONAL', 1, 10, 'PERSONAL_Display', 'PERSONAL_SCORE', 'PERSONALPHOTO'],
     ['PHYSICAL', 'PHY_G_2_', 'PHYSICAL', 2, 5, 'PHYSICAL_Display', 'PHYSICAL_SCORE', 'PHYSICALPHOTO'],
-    ['SAFETY', 'SAF_3_', 'SAFETY', 3, 10, 'SAFETY_DISPLAY', 'SAFETY_SCORE', 'SAFETYPHOTO'],
-    ['PRETEST', 'PRE_4_', 'PRE', 4, 13, 'PRETEST_Display', 'PRETEST_SCORE', 'PRETESTPHOTO'],
+    ['SAFETY', 'SAF_3_', 'SAFETY', 3, $isV3 ? 11 : 10, 'SAFETY_DISPLAY', 'SAFETY_SCORE', 'SAFETYPHOTO'],
+    ['PRETEST', 'PRE_4_', 'PRE', 4, $isV3 ? 12 : 13, 'PRETEST_Display', 'PRETEST_SCORE', 'PRETESTPHOTO'],
     ['TEST', 'TEST_5_', 'TEST', 5, 9, 'TEST_DISPLAY', 'TEST_SCORE', 'TESTPHOTO'],
     ['POSTTEST', 'POST_6_', 'POST', 6, 9, 'POST_DISPLAY', 'POST_SCORE', 'POSTTESTPHOTO'],
-    ['EQA', 'EQA_7_', 'EQA', 7, 8, 'EQA_DISPLAY', 'EQA_SCORE', 'EQAPHOTO'],
+    ['EQA', 'EQA_7_', 'EQA', 7, $isV3 ? 14 : 8, 'EQA_DISPLAY', 'EQA_SCORE', 'EQAPHOTO'],
 ];
 $testsRecency = $audit->isYes('performrtritesting');
 if ($testsRecency) {
@@ -127,7 +132,7 @@ $answerCells = static function (string $question, string $comment) use ($audit, 
     return $cells . '<td>' . $audit->question($comment) . '</td>';
 };
 ?>
-<?= $this->partial('application/spi-v6/pdf-facility', ['audit' => $audit, 'showRecency' => $testsRecency]) ?>
+<?= $this->partial('application/pdf-audit-facility', ['audit' => $audit, 'showRecency' => $testsRecency]) ?>
 
 <h2><?= $audit->label('SPIRT/info4') ?></h2>
 <p><?= $audit->label('SPIRT/info4', 'hint') ?></p>
@@ -142,9 +147,15 @@ $answerCells = static function (string $question, string $comment) use ($audit, 
             <tr><td colspan="6" class="section"><?= $audit->label($section) ?></td></tr>
             <?php for ($i = 1; $i <= $questions; $i++) {
                 $answer = $audit->question("{$prefix}_Q_{$number}_$i");
+                // In v3, questions 7.9 to 7.14 are about the retesting of samples.
+                $retesting = $section === 'EQA' && $i > 8;
+                $path = $section . ($retesting ? '/SAMPLEREF' : '');
             ?>
+                <?php if ($retesting && $i === 9) { ?>
+                    <tr><td colspan="6" class="section center"><?= $audit->label('EQA/sampleretesting') ?></td></tr>
+                <?php } ?>
                 <tr>
-                    <td><?= $audit->label("$section/$group$i/{$prefix}_Q_{$number}_$i") ?></td>
+                    <td><?= $audit->label("$path/$group$i/{$prefix}_Q_{$number}_$i") ?></td>
                     <?= $answerCells("{$prefix}_Q_{$number}_$i", "{$prefix}_C_{$number}_$i") ?>
                     <td class="center"><?= is_numeric($answer) ? (float) $answer : '' ?></td>
                 </tr>
@@ -160,7 +171,7 @@ $answerCells = static function (string $question, string $comment) use ($audit, 
                 </tr>
             <?php } ?>
         <?php } ?>
-        <?php if (!$testsRecency) { ?>
+        <?php if (!$isV3 && !$testsRecency) { ?>
             <tr><td colspan="6" class="section center"><?= $audit->label('EQA/sampleretesting') ?> - No</td></tr>
         <?php } ?>
     </tbody>
@@ -218,7 +229,7 @@ $answerCells = static function (string $question, string $comment) use ($audit, 
         </tr>
         <?php foreach ($levels as $number => [$name, $range]) { ?>
             <tr>
-                <td style="<?= SpiV6Audit::levelStyle($number) ?>"><?= $name ?></td>
+                <td style="<?= SpiAudit::levelStyle($number) ?>"><?= $name ?></td>
                 <td><?= $range ?></td>
                 <td><?= $words['meanings'][$number] ?></td>
             </tr>
@@ -242,14 +253,14 @@ $answerCells = static function (string $question, string $comment) use ($audit, 
             <?= ($summary[8] ?? '') . ' ' . $audit->value('FINAL_AUDIT_SCORE') ?><br>
             <?= ($summary[9] ?? '') . ' ' . $audit->value('MAX_AUDIT_SCORE') ?><br>
             <?= $percentLabel . ' = ' . round($score, 2) ?>%
-            &nbsp;<span style="<?= SpiV6Audit::levelStyle($level) ?>">&nbsp; <?= $levels[$level][0] ?> &nbsp;</span>
+            &nbsp;<span style="<?= SpiAudit::levelStyle($level) ?>">&nbsp; <?= $levels[$level][0] ?> &nbsp;</span>
         </td>
     </tr>
 </table>
 
 <?php
 [$recommendations, $actions] = explode('-', $audit->label('correctiveaction/action') . '-');
-echo $this->partial('application/spi-v6/pdf-actions', [
+echo $this->partial('application/pdf-audit-actions', [
     'audit' => $audit,
     'headings' => [
         'section' => $audit->label('correctiveaction/sectionno'),
@@ -288,7 +299,7 @@ echo $this->partial('application/spi-v6/pdf-actions', [
         <td style="width: 50%;">
             <?= $words['signature'] ?>
             <?= ($configData['embed_signatures_in_pdf'] ?? '') === 'yes' ? $audit->photo('auditorSignature', 'max-width: 32mm; max-height: 16mm;') : '' ?><br><br>
-            <?= $words['date'] . ' ' . $audit->date() ?>
+            <?= $words['date'] . ' ' . ($isV3 ? '' : $audit->date()) ?>
         </td>
     </tr>
 </table>

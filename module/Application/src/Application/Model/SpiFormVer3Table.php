@@ -1114,7 +1114,8 @@ class SpiFormVer3Table
         }
         //get earliest date
         // The earliest audit the user may see, scoped as the list is.
-        $eWhere = [];
+        // An audit without a date can hold 0000-00-00.
+        $eWhere = ["spiv3.assesmentofaudit > '1000-01-01'"];
         $eValues = [];
         $eJoin = self::addUserScope($eWhere, $eValues);
         $eResult = $this->db->fetchAssociative(
@@ -1130,7 +1131,7 @@ class SpiFormVer3Table
         $output['levelTwoCount'] = count($levelTwo);
         $output['levelThreeCount'] = count($levelThree);
         $output['levelFourCount'] = count($levelFour);
-        $output['eDate'] = $eResult['assesmentofaudit'];
+        $output['eDate'] = $eResult['assesmentofaudit'] ?? null;
         $output['duplicate'] = count($dpResult);
         return $output;
     }
