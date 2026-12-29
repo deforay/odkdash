@@ -18,7 +18,7 @@ use SensitiveParameter;
  *     'db' => [
  *         'driver' => 'Pdo',
  *         'dsn' => 'mysql:dbname=odkdash;host=localhost',
- *         'driver_options' => [PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES 'UTF8'"],
+ *         'driver_options' => [Pdo\Mysql::ATTR_INIT_COMMAND => "SET NAMES 'UTF8'"],
  *         'username' => '...',
  *         'password' => '...',
  *     ],

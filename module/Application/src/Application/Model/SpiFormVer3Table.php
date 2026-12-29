@@ -405,7 +405,7 @@ class SpiFormVer3Table
             $data['avgMonthTesting'] = (isset($submissionData['TESTSITE']['avgMonthTesting']) && $submissionData['TESTSITE']['avgMonthTesting'] > 0 ? $submissionData['TESTSITE']['avgMonthTesting'] : 0);
             $data['name_auditor_lead'] = $submissionData['TESTSITE']['name_auditor_lead'];
             $data['name_auditor2'] = $submissionData['TESTSITE']['name_auditor2'];
-            $data['info4'] = $submissionData['SPIRT']['info4'];
+            $data['info4'] = $submissionData['SPIRT']['info4'] ?? null;
             $data['INSTANCE'] = $submissionData['INSTANCE'];
             $data['PERSONAL_Q_1_1'] = $submissionData['SPIRT']['PER_G_1_1']['PERSONAL_Q_1_1'];
             $data['PERSONAL_C_1_1'] = $submissionData['SPIRT']['PER_G_1_1']['PERSONAL_C_1_1'];
