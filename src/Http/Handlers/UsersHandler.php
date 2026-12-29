@@ -43,7 +43,7 @@ final class UsersHandler extends ActionHandler
         }
         return $this->respond->page('application/users/add', [
             'roleResults' => $this->roleService->getAllActiveRoles(),
-            'tokenResults' => $this->odkFormService->getSpiV3FormUniqueTokens(),
+            'tokenResults' => $this->odkFormService->getAuditTokens(),
             'countries' => $this->commonService->getAllCountries(),
             'provinces' => $this->provinceService->getAllProvinces(),
             'districts' => $this->provinceService->getAllDistricts(),
@@ -61,7 +61,7 @@ final class UsersHandler extends ActionHandler
         return $this->respond->page('application/users/edit', [
             'result' => $this->userService->getUser($id),
             'roleResults' => $this->roleService->getAllActiveRoles(),
-            'tokenResults' => $this->odkFormService->getSpiV3FormUniqueTokens(),
+            'tokenResults' => $this->odkFormService->getAuditTokens(),
             'userLocationMapResult' => $this->commonService->getSelectedLocation($id),
             'countries' => $this->commonService->getAllCountries(),
             'provinces' => $this->provinceService->getAllActiveProvinces(),

@@ -3022,6 +3022,19 @@ class SpiFormVer6Table
         );
     }
 
+    /**
+     * The tokens of every v3 and v6 audit, for the token list of a user.
+     *
+     * The list skips the location scope on purpose. The user forms also offer
+     * every location, because the new user can work in any of them.
+     */
+    public function fetchAuditTokens(): array
+    {
+        return $this->db->fetchAllAssociative(
+            'SELECT token FROM spi_form_v_3 UNION SELECT token FROM spi_form_v_6 ORDER BY token'
+        );
+    }
+
     public function fetchSpiV6FormUniqueLevelNames()
     {
         return $this->db->fetchAllAssociative(

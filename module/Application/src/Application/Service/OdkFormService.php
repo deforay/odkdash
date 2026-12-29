@@ -436,6 +436,11 @@ class OdkFormService
         return $db->fetchAllApprovedSubmissionsDetailsBasedOnAuditDate($params, $acl);
     }
 
+    public function getAuditTokens(): array
+    {
+        return $this->sm->get('SpiFormVer6Table')->fetchAuditTokens();
+    }
+
     public function getSpiV3FormUniqueTokens()
     {
         $db = $this->sm->get('SpiFormVer3Table');
