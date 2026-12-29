@@ -1,8 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
-namespace App\Db;
 namespace Application\Model;
 
 use Doctrine\DBAL\Connection;
@@ -23,7 +20,7 @@ use App\Db\DataTables;
 class SpiFormVer3Table
 {
     private const string TABLE = 'spi_form_v_3';
-    private \Doctrine\DBAL\Connection $db;
+    private readonly \Doctrine\DBAL\Connection $db;
 
     public function __construct(Connection $db)
     {
@@ -1031,8 +1028,8 @@ class SpiFormVer3Table
         }
 
         $sql = $select . self::whereSql($where);
-        
-        $countSql = $sql;
+        // Counted by id: a joined column can have the name of an audit column.
+        $countSql = 'SELECT spiv3.id' . $from . self::whereSql($where);
         $order = DataTables::order($orderColumns, $parameters);
         if ($order !== '') {
             $sql .= ' ORDER BY ' . $order;
@@ -1042,7 +1039,7 @@ class SpiFormVer3Table
 
         $rResult = $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values);
         $iFilteredTotal = DataTables::count($this->db, $countSql, $values);
-        $iTotal = DataTables::count($this->db, $select . self::whereSql($tWhere), $tValues);
+        $iTotal = DataTables::count($this->db, 'SELECT spiv3.id' . $from . self::whereSql($tWhere), $tValues);
         $output = array(
             "sEcho" => (int) $parameters['sEcho'],
             "iTotalRecords" => $iTotal,
@@ -1170,7 +1167,8 @@ class SpiFormVer3Table
             array_push($values, ...$searchValues);
         }
         $sql = $select . self::whereSql($where);
-        $countSql = $sql;
+        // Counted by id: a joined column can have the name of an audit column.
+        $countSql = 'SELECT spiv3.id FROM spi_form_v_3 AS spiv3' . $join . self::whereSql($where);
         $order = DataTables::order($orderColumns, $parameters);
         if ($order !== '') {
             $sql .= ' ORDER BY ' . $order;
@@ -1178,7 +1176,7 @@ class SpiFormVer3Table
 
         $rResult = $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values);
         $iFilteredTotal = DataTables::count($this->db, $countSql, $values);
-        $iTotal = DataTables::count($this->db, $select . self::whereSql($tWhere), $tValues);
+        $iTotal = DataTables::count($this->db, 'SELECT spiv3.id FROM spi_form_v_3 AS spiv3' . $join . self::whereSql($tWhere), $tValues);
         $output = array(
             "sEcho" => (int) $parameters['sEcho'],
             "iTotalRecords" => $iTotal,
@@ -1470,7 +1468,8 @@ class SpiFormVer3Table
         }
 
         $sql = $select . self::whereSql($where);
-        $countSql = $sql;
+        // Counted by id: a joined column can have the name of an audit column.
+        $countSql = 'SELECT spiv3.id FROM spi_form_v_3 AS spiv3' . $provinceJoin . $scopeJoin . self::whereSql($where);
         $order = DataTables::order($orderColumns, $parameters);
         if ($order !== '') {
             $sql .= ' ORDER BY ' . $order;
@@ -1480,7 +1479,7 @@ class SpiFormVer3Table
 
         $rResult = $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values);
         $iFilteredTotal = DataTables::count($this->db, $countSql, $values);
-        $iTotal = DataTables::count($this->db, $select . self::whereSql($tWhere), $tValues);
+        $iTotal = DataTables::count($this->db, 'SELECT spiv3.id FROM spi_form_v_3 AS spiv3' . $provinceJoin . $scopeJoin . self::whereSql($tWhere), $tValues);
         $output = array(
             "sEcho" => (int) $parameters['sEcho'],
             "iTotalRecords" => $iTotal,
@@ -1863,7 +1862,8 @@ class SpiFormVer3Table
         $sql = 'SELECT spiv3.id AS id, spiv3.facilityid AS facilityid, spiv3.facilityname AS facilityname, spiv3.testingpointname AS testingpointname,'
             . ' spiv3.testingpointtype AS testingpointtype, spiv3.assesmentofaudit AS assesmentofaudit, spiv3.AUDIT_SCORE_PERCANTAGE AS AUDIT_SCORE_PERCANTAGE'
             . $from . self::whereSql($where);
-        $countSql = $sql;
+        // Counted by id: a joined column can have the name of an audit column.
+        $countSql = 'SELECT spiv3.id' . $from . self::whereSql($where);
         $order = DataTables::order($orderColumns, $parameters);
         if ($order !== '') {
             $sql .= ' ORDER BY ' . $order;
@@ -1871,7 +1871,7 @@ class SpiFormVer3Table
 
         $rResult = $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values);
         $iFilteredTotal = DataTables::count($this->db, $countSql, $values);
-        $iTotal = DataTables::count($this->db, 'SELECT spiv3.*' . $from . self::whereSql($tWhere), $tValues);
+        $iTotal = DataTables::count($this->db, 'SELECT spiv3.id' . $from . self::whereSql($tWhere), $tValues);
         $output = array(
             "sEcho" => (int) $parameters['sEcho'],
             "iTotalRecords" => $iTotal,
@@ -1974,7 +1974,8 @@ class SpiFormVer3Table
             array_push($values, ...$searchValues);
         }
         $sql = $select . self::whereSql($where);
-        $countSql = $sql;
+        // Counted by id: a joined column can have the name of an audit column.
+        $countSql = 'SELECT spiv3.id FROM spi_form_v_3 AS spiv3' . $join . self::whereSql($where);
         $order = DataTables::order($orderColumns, $parameters);
         if ($order !== '') {
             $sql .= ' ORDER BY ' . $order;
@@ -1982,7 +1983,7 @@ class SpiFormVer3Table
 
         $rResult = $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values);
         $iFilteredTotal = DataTables::count($this->db, $countSql, $values);
-        $iTotal = DataTables::count($this->db, $select . self::whereSql($tWhere), $tValues);
+        $iTotal = DataTables::count($this->db, 'SELECT spiv3.id FROM spi_form_v_3 AS spiv3' . $join . self::whereSql($tWhere), $tValues);
         $output = array(
             "sEcho" => (int) $parameters['sEcho'],
             "iTotalRecords" => $iTotal,
