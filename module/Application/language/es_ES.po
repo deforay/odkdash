@@ -7295,3 +7295,7 @@ msgstr "Rellene este campo."
 #: ../templates/partials/form-checks.phtml
 msgid "Enter a valid email address."
 msgstr "Introduzca una dirección de correo electrónico válida."
+
+#: ../templates/partials/please-wait.phtml
+msgid "Please wait..."
+msgstr "Espere..."

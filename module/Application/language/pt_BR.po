@@ -6935,6 +6935,10 @@ msgstr "Preencha este campo."
 msgid "Enter a valid email address."
 msgstr "Digite um endereço de e-mail válido."
 
+#: ../templates/partials/please-wait.phtml
+msgid "Please wait..."
+msgstr "Aguarde..."
+
 #~ msgid "Province "
 #~ msgstr "Província"
 
