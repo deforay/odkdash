@@ -6927,6 +6927,14 @@ msgstr "Remover todos os itens"
 msgid "%s selected"
 msgstr "%s selecionados"
 
+#: ../templates/partials/form-checks.phtml
+msgid "Fill in this field."
+msgstr "Preencha este campo."
+
+#: ../templates/partials/form-checks.phtml
+msgid "Enter a valid email address."
+msgstr "Digite um endereço de e-mail válido."
+
 #~ msgid "Province "
 #~ msgstr "Província"
 
