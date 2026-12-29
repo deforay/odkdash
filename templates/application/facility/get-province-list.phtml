@@ -157,7 +157,7 @@
 					});
 			}
 		} else {
-			if ($.trim(province) == '') {
+			if (String(province ?? '').trim() == '') {
 				alert("<?= $this->translate('Province can not be empty'); ?>");
 				return false;
 			} else if(district == "other" && districtName == '') {
@@ -166,7 +166,7 @@
 			} else if(province == "other" && provinceName == '') {
 				alert("<?= $this->translate('Province name can not be empty'); ?>");
 				return false;
-			} else if ($.trim(facility) == '') {
+			} else if (String(facility ?? '').trim() == '') {
 				alert("<?= $this->translate('Please choose atleast one facility to continue'); ?>");
 				$("#facility").focus();
 				return false;

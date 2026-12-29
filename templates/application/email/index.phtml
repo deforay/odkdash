@@ -170,7 +170,7 @@
             },
             function(data) {
                 splitData = data.split("##");
-                if ($.trim(objValue) == '') {
+                if (String(objValue ?? '').trim() == '') {
                     $(".facilityProfile").hide();
                 } else {
                     $(".facilityProfile").show();

@@ -190,7 +190,7 @@ if ($acl->isAllowed($role, 'Application\Controller\FacilityController', 'edit'))
 
 	function getAuditData(val, fieldName) {
 		getFacilityAuditRounds(val, fieldName);
-		if ($.trim(fieldName) != '') {
+		if (String(fieldName ?? '').trim() != '') {
 			$("#fieldName").val(fieldName);
 			$("#fieldVal").val(val);
 		}
@@ -207,7 +207,7 @@ if ($acl->isAllowed($role, 'Application\Controller\FacilityController', 'edit'))
 	}
 
 	function getFacilityAuditRounds(val, fieldName) {
-		if ($.trim(fieldName) != '') {
+		if (String(fieldName ?? '').trim() != '') {
 			$.post("<?php echo $this->url('spi-facility', array('action' => 'get-facility-audit-round')); ?>", {
 					val: val,
 					fieldName: fieldName

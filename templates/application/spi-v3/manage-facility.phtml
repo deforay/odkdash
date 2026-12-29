@@ -181,7 +181,7 @@ if ($acl->isAllowed($role, 'Application\Controller\SpiV3Controller', 'download-p
     }
 
     function deleteAudit(auditId) {
-        if ($.trim(auditId) != "") {
+        if (String(auditId ?? '').trim() != "") {
             var conf = confirm("<?= $this->translate('Are you sure you want to delete this audit?'); ?>");
             if (conf) {
                 $.post("<?php echo $this->url('spi-v3-form', array('action' => 'delete')); ?>", {
