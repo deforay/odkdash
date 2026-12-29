@@ -1,5 +1,3 @@
-<link rel="stylesheet" type="text/css"
-  href="<?php echo $this->basePath('assets/css/dataTables.bootstrap.min.css'); ?>" />
 <link rel="stylesheet" href="<?php echo $this->basePath('assets/css/daterangepicker.css'); ?>" type="text/css" />
 <style>
   td.details-control {
@@ -211,7 +209,7 @@
         <?php
         if ($source == 'hv') {
           $columns = 6;
-          $aColumns = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center","bSortable":false}';
+          $aColumns = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
           $descColumn = 3;
           ?>
           <tr>
@@ -224,7 +222,7 @@
           </tr>
         <?php } else if ($source == 'la') {
           $columns = 5;
-          $aColumns = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"}';
+          $aColumns = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"}';
           $descColumn = 4;
           ?>
             <tr>
@@ -236,7 +234,7 @@
             </tr>
         <?php } else if ($source == 'ad') {
           $columns = 2;
-          $aColumns = '{"sClass":"center"},{"sClass":"center","bSortable":false}';
+          $aColumns = '{"className":"center"},{"className":"center","orderable":false}';
           $descColumn = 0;
           ?>
               <tr>
@@ -245,7 +243,7 @@
               </tr>
         <?php } else if ($source == 'apl180' || $source == 'apall' || $source == 'ap') {
           $columns = 10;
-          $aColumns = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"centerText"},{"sClass":"center"}';
+          $aColumns = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"centerText"},{"className":"center"}';
           $descColumn = 3;
           ?>
                 <tr>
@@ -262,7 +260,7 @@
                 </tr>
         <?php } else if ($source == 'apspi') {
           $columns = 8;
-          $aColumns = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"}';
+          $aColumns = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"}';
           $descColumn = 0;
           ?>
                   <tr>
@@ -279,7 +277,7 @@
       </thead>
       <tbody>
         <tr>
-          <td colspan="<?php echo $columns; ?>" class="dataTables_empty">
+          <td colspan="<?php echo $columns; ?>" class="dt-empty">
             <?= $this->translate('Loading data from server'); ?></td>
         </tr>
       </tbody>
@@ -345,8 +343,7 @@
 </div>
 
 
-<script type="text/javascript" src="<?php echo $this->basePath('assets/js/jquery.dataTables.min.js'); ?>"></script>
-<script type="text/javascript" src="<?php echo $this->basePath('assets/js/dataTables.bootstrap.min.js'); ?>"></script>
+<?= $this->partial('partials/lists.phtml') ?>
 <?= $this->partial('partials/date-ranges.phtml') ?>
 <script>
   $(document).ready(function () {
@@ -370,112 +367,60 @@
     });
 
     initDateRange('#date');
-    table = $('#' + <?php echo \Application\Service\CommonService::jsonEncode($source); ?>).DataTable({
-      "bProcessing": true,
-      "bServerSide": true,
-      "aoColumns": [
-        <?php echo $aColumns; ?>
-      ],
-      "iDisplayLength": 50,
-      "pageLength": 50,
-      <?php
-      if ($source == 'apl180' || $source == 'apall' || $source == 'ap') { ?> "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-          $(nRow.childNodes[8]).css("font-weight", "bold");
-          $(nRow.childNodes[8]).css("color", "black");
-          if (aData[8] == 0) {
-            $(nRow.childNodes[8]).css("background-color", "red");
-          } else if (aData[8] == 1) {
-            $(nRow.childNodes[8]).css("background-color", "orange");
-          } else if (aData[8] == 2) {
-            $(nRow.childNodes[8]).css("background-color", "yellow");
-          } else if (aData[8] == 3) {
-            $(nRow.childNodes[8]).css("background-color", "#8DD63E");
-          } else if (aData[8] == 4) {
-            $(nRow.childNodes[8]).css("background-color", "#528A16");
-          }
-        },
-      <?php } ?> "aaSorting": [
-        [<?php echo $descColumn; ?>, "desc"]
-      ],
-      "sAjaxSource": "<?php echo $this->url('view-data-v6'); ?>",
-      "fnServerData": function (sSource, aoData, fnCallback) {
-        aoData.push({
-          "name": "source",
-          "value": <?php echo \Application\Service\CommonService::jsonEncode($source); ?>
-        });
-        aoData.push({
-          "name": "roundno",
-          "value": <?php echo \Application\Service\CommonService::jsonEncode($roundno); ?>
-        });
-        aoData.push({
-          "name": "drange",
-          "value": <?php echo \Application\Service\CommonService::jsonEncode($drange); ?>
-        });
+    table = initList('#' + <?php echo \Application\Service\CommonService::jsonEncode($source); ?>, {
+      url: "<?php echo $this->url('view-data-v6'); ?>",
+      columns: [<?php echo $aColumns; ?>],
+      order: [[<?php echo $descColumn; ?>, 'desc']],
+      pageLength: 50,
+      filters: function () {
+        return {
+          source: <?php echo \Application\Service\CommonService::jsonEncode($source); ?>,
+          roundno: <?php echo \Application\Service\CommonService::jsonEncode($roundno); ?>,
+          drange: <?php echo \Application\Service\CommonService::jsonEncode($drange); ?>,
+          <?php if ($source == 'apl180' || $source == 'apall' || $source == 'ap') { ?>
+          auditRndNo: $("#auditRndNo").val(),
+          date: $("#date").val(),
+          testPoint: $("#testPoint").val(),
+          testPointName: $("#testPointName").val(),
+          level: $("#level").val(),
+          country: $("#country").val(),
+          province: $("#province").val(),
+          district: $("#district").val(),
+          affiliation: $("#affiliation").val(),
+          scoreLevel: $("#scoreLevel").val()
+          <?php } ?>
+        };
+      },
+      onData: function (json) {
         <?php
         if ($source == 'apl180' || $source == 'apall' || $source == 'ap') { ?>
-          aoData.push({
-            "name": "auditRndNo",
-            "value": $("#auditRndNo").val()
-          });
-          aoData.push({
-            "name": "date",
-            "value": $("#date").val()
-          });
-          aoData.push({
-            "name": "testPoint",
-            "value": $("#testPoint").val()
-          });
-          aoData.push({
-            "name": "testPointName",
-            "value": $("#testPointName").val()
-          });
-          aoData.push({
-            "name": "level",
-            "value": $("#level").val()
-          });
-          aoData.push({
-            "name": "country",
-            "value": $("#country").val()
-          });
-          aoData.push({
-            "name": "province",
-            "value": $("#province").val()
-          });
-          aoData.push({
-            "name": "district",
-            "value": $("#district").val()
-          });
-          aoData.push({
-            "name": "affiliation",
-            "value": $("#affiliation").val()
-          });
-          aoData.push({
-            "name": "scoreLevel",
-            "value": $("#scoreLevel").val()
-          });
+          $.unblockUI();
+          $("#totalAudit").html(json.iTotalDisplayRecords);
+          $("#avgAuditScore").html(json.avgAuditScore + "%");
+          $("#level0").html(json.levelZeroCount);
+          $("#level1").html(json.levelOneCount);
+          $("#level2").html(json.levelTwoCount);
+          $("#level3").html(json.levelThreeCount);
+          $("#level4").html(json.levelFourCount + "&nbsp;");
         <?php } ?>
-        $.ajax({
-          "dataType": 'json',
-          "type": "POST",
-          "url": sSource,
-          "data": aoData,
-          "success": function (json) {
-            console.log(json);
-            <?php
-            if ($source == 'apl180' || $source == 'apall' || $source == 'ap') { ?>
-              $.unblockUI();
-              $("#totalAudit").html(json.iTotalDisplayRecords);
-              $("#avgAuditScore").html(json.avgAuditScore + "%");
-              $("#level0").html(json.levelZeroCount);
-              $("#level1").html(json.levelOneCount);
-              $("#level2").html(json.levelTwoCount);
-              $("#level3").html(json.levelThreeCount);
-              $("#level4").html(json.levelFourCount + "&nbsp;");
-            <?php } ?>
-            fnCallback(json);
+      },
+      <?php if ($source == 'apl180' || $source == 'apall' || $source == 'ap') { ?>
+      rowCallback: function (row, data) {
+          $(row.childNodes[8]).css("font-weight", "bold");
+          $(row.childNodes[8]).css("color", "black");
+          if (data[8] == 0) {
+            $(row.childNodes[8]).css("background-color", "red");
+          } else if (data[8] == 1) {
+            $(row.childNodes[8]).css("background-color", "orange");
+          } else if (data[8] == 2) {
+            $(row.childNodes[8]).css("background-color", "yellow");
+          } else if (data[8] == 3) {
+            $(row.childNodes[8]).css("background-color", "#8DD63E");
+          } else if (data[8] == 4) {
+            $(row.childNodes[8]).css("background-color", "#528A16");
           }
-        });
-      }
+        }
+      <?php } ?>
     });
     getLocations();
   });

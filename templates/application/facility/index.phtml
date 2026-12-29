@@ -6,9 +6,9 @@ $sessionLogin = new Container('credo');
 $role = $sessionLogin->roleCode;
 $acl = $this->layout()->acl;
 if ($acl->isAllowed($role, 'Application\Controller\FacilityController', 'edit')) {
-	$editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center","bSortable":false}';
+	$editAction = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
 } else {
-	$editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"}';
+	$editAction = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"}';
 }
 ?>
 
@@ -80,7 +80,7 @@ if ($acl->isAllowed($role, 'Application\Controller\FacilityController', 'edit'))
 				</thead>
 				<tbody>
 					<tr>
-						<td colspan="6" class="dataTables_empty"><?= $this->translate('Loading data from server'); ?></td>
+						<td colspan="6" class="dt-empty"><?= $this->translate('Loading data from server'); ?></td>
 					</tr>
 				</tbody>
 			</table>
@@ -129,7 +129,7 @@ if ($acl->isAllowed($role, 'Application\Controller\FacilityController', 'edit'))
 				</thead>
 				<tbody>
 					<tr>
-						<td colspan="6" class="dataTables_empty"><?= $this->translate('Loading data from server'); ?></td>
+						<td colspan="6" class="dt-empty"><?= $this->translate('Loading data from server'); ?></td>
 					</tr>
 				</tbody>
 			</table>
@@ -146,34 +146,17 @@ if ($acl->isAllowed($role, 'Application\Controller\FacilityController', 'edit'))
 <script src="<?php echo $this->basePath('assets/js/highchart-offline-exporting.js'); ?>"></script>
 <script src="<?php echo $this->basePath('assets/js/pattern-fill.js'); ?>"></script>
 
-<script type="text/javascript" src="<?php echo $this->basePath('assets/js/jquery.dataTables.min.js'); ?>"></script>
-<script type="text/javascript" src="<?php echo $this->basePath('assets/js/dataTables.bootstrap.min.js'); ?>"></script>
+<?= $this->partial('partials/lists.phtml') ?>
 <script type="text/javascript">
 	var oTable = null;
 
 	$(document).ready(function() {
-		oTable = $('#facilityDataTable').DataTable({
-			"bScrollCollapse": true,
-			"bRetrieve": true,
-			"pageLength": 50,
-			"aoColumns": [
-				<?php echo $editAction; ?>
-			],
-			"aaSorting": [
-				[0, "desc"]
-			],
-			"bProcessing": true,
-			"bServerSide": true,
-			"sAjaxSource": "<?php echo $this->url('spi-facility', array('action' => 'index')); ?>",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+		oTable = initList('#facilityDataTable', {
+			url: "<?php echo $this->url('spi-facility', array('action' => 'index')); ?>",
+			columns: [<?php echo $editAction; ?>],
+			order: [[0, 'desc']],
+			pageLength: 50,
+			retrieve: true
 		});
 
 		$(".select2").mentat({
@@ -185,52 +168,17 @@ if ($acl->isAllowed($role, 'Application\Controller\FacilityController', 'edit'))
 	});
 
 	function getTestingPoint(val, fieldName) {
-		fTable = $('#testingPointDataTable').DataTable({
-			"bScrollCollapse": false,
-			"bRetrieve": false,
-			"bDestroy": true,
-			"pageLength": 50,
-			"aoColumns": [{
-					"sClass": "center noWrap"
-				},
-				{
-					"sClass": "center noWrap"
-				},
-				{
-					"sClass": "center noWrap"
-				},
-				{
-					"sClass": "center noWrap"
-				},
-				{
-					"sClass": "center noWrap"
-				},
-				{
-					"sClass": "center noWrap"
-				},
-			],
-			"aaSorting": [
-				[0, "desc"]
-			],
-			"bProcessing": true,
-			"bServerSide": true,
-			"sAjaxSource": "<?php echo $this->url('spi-facility', array('action' => 'get-testing-point')); ?>",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "val",
-					"value": val
-				});
-				aoData.push({
-					"name": "fieldName",
-					"value": fieldName
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
+		fTable = initList('#testingPointDataTable', {
+			url: "<?php echo $this->url('spi-facility', array('action' => 'get-testing-point')); ?>",
+			columns: Array.from({ length: 6 }, function () { return { className: 'center noWrap' }; }),
+			order: [[0, 'desc']],
+			pageLength: 50,
+			destroy: true,
+			filters: function () {
+				return {
+					val: val,
+					fieldName: fieldName
+				};
 			}
 		});
 	}

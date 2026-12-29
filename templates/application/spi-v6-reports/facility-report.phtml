@@ -11,8 +11,6 @@
 	}
 </style>
 <link rel="stylesheet" type="text/css" href="<?php echo $this->basePath('assets/css/filter-panel.css'); ?>" />
-<link rel="stylesheet" type="text/css"
-	href="<?php echo $this->basePath('assets/css/dataTables.bootstrap.min.css'); ?>" />
 <link rel="stylesheet" href="<?php echo $this->basePath('assets/css/daterangepicker.css'); ?>" type="text/css" />
 <?php
 
@@ -193,7 +191,7 @@ $userMappingType = $loginContainer->userMappingType;
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="12" class="dataTables_empty">
+									<td colspan="12" class="dt-empty">
 										<?= $this->translate('Loading data from server'); ?>
 									</td>
 								</tr>
@@ -211,8 +209,7 @@ $userMappingType = $loginContainer->userMappingType;
 </div>
 
 
-<script type="text/javascript" src="<?php echo $this->basePath('assets/js/jquery.dataTables.min.js'); ?>"></script>
-<script type="text/javascript" src="<?php echo $this->basePath('assets/js/dataTables.bootstrap.min.js'); ?>"></script>
+<?= $this->partial('partials/lists.phtml') ?>
 <?= $this->partial('partials/date-ranges.phtml') ?>
 <script type="text/javascript" src="<?php echo $this->basePath('assets/js/filter-highlighter.js'); ?>"></script>
 <script type="text/javascript" src="<?php echo $this->basePath('assets/js/filter-panel.js'); ?>"></script>
@@ -223,93 +220,27 @@ $userMappingType = $loginContainer->userMappingType;
 
 	$(document).ready(function () {
 
-		oTable = $('.datatables').dataTable({
-			"bScrollCollapse": true,
-			"bRetrieve": true,
-			"pageLength": 50,
-			"aoColumns": [{
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
+		oTable = initList('.datatables', {
+			url: "<?php echo $this->url('spi-v6-reports', array('action' => 'facility-report')); ?>",
+			columns: Array.from({ length: 13 }, function () { return { className: 'center' }; }),
+			order: [[1, 'desc']],
+			pageLength: 50,
+			retrieve: true,
+			filters: function () {
+				return {
+					auditRndNo: $("#auditRndNo").val(),
+					dateRange: $("#dateRange").val(),
+					testPoint: $("#testPoint").val(),
+					testPointName: $("#testPointName").val(),
+					affiliation: $("#affiliation").val(),
+					scoreLevel: $("#scoreLevel").val(),
+					country: $("#country").val(),
+					district: $("#district").val(),
+					province: $("#province").val()
+				};
 			},
-			{
-				"sClass": "center"
-			},
-			{
-				"sClass": "center"
-			}
-			],
-			"aaSorting": [
-				[1, "desc"]
-			],
-			"bProcessing": true,
-			"bServerSide": true,
-			"sAjaxSource": "<?php echo $this->url('spi-v6-reports', array('action' => 'facility-report')); ?>",
-			"fnServerData": function (sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "auditRndNo",
-					"value": $("#auditRndNo").val()
-				});
-				aoData.push({
-					"name": "dateRange",
-					"value": $("#dateRange").val()
-				});
-				aoData.push({
-					"name": "testPoint",
-					"value": $("#testPoint").val()
-				});
-				aoData.push({
-					"name": "testPointName",
-					"value": $("#testPointName").val()
-				});
-				aoData.push({
-					"name": "affiliation",
-					"value": $("#affiliation").val()
-				});
-				aoData.push({
-					"name": "scoreLevel",
-					"value": $("#scoreLevel").val()
-				});
-				aoData.push({
-					"name": "country",
-					"value": $("#country").val()
-				});
-				aoData.push({
-					"name": "district",
-					"value": $("#district").val()
-				});
-				aoData.push({
-					"name": "province",
-					"value": $("#province").val()
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": function (json) {
-						$.unblockUI();
-						fnCallback(json);
-					}
-				});
+			onData: function (json) {
+				$.unblockUI();
 			}
 		});
 		initDateRange('#dateRange', {
@@ -373,7 +304,7 @@ $userMappingType = $loginContainer->userMappingType;
 
 	function getReport() {
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 	}
 
 	function getTestingPointTypeNames() {

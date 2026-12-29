@@ -7484,3 +7484,39 @@ msgstr "Zoom avant"
 
 msgid "Zoom out"
 msgstr "Zoom arrière"
+
+msgid "Search:"
+msgstr "Rechercher :"
+
+msgid "Show _MENU_ entries"
+msgstr "Afficher _MENU_ entrées"
+
+msgid "Showing _START_ to _END_ of _TOTAL_ entries"
+msgstr "Affichage de _START_ à _END_ sur _TOTAL_ entrées"
+
+msgid "Showing 0 to 0 of 0 entries"
+msgstr "Affichage de 0 à 0 sur 0 entrée"
+
+msgid "(filtered from _MAX_ total entries)"
+msgstr "(filtrées sur un total de _MAX_ entrées)"
+
+msgid "No data available in table"
+msgstr "Aucune donnée disponible dans le tableau"
+
+msgid "No matching records found"
+msgstr "Aucun enregistrement correspondant trouvé"
+
+msgid "Previous"
+msgstr "Précédent"
+
+msgid "Next"
+msgstr "Suivant"
+
+msgid ": Activate to sort"
+msgstr " : activer pour trier"
+
+msgid ": Activate to invert sorting"
+msgstr " : activer pour inverser le tri"
+
+msgid "Pages of the list"
+msgstr "Pages de la liste"

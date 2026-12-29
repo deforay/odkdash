@@ -1,0 +1,38 @@
+<?php
+/**
+ * DataTables, for the lists, with its labels in the page's language. Pages
+ * call initList(). See lists.js for the options.
+ */
+$labels = [
+    'search' => $this->translate('Search:'),
+    'lengthMenu' => $this->translate('Show _MENU_ entries'),
+    'info' => $this->translate('Showing _START_ to _END_ of _TOTAL_ entries'),
+    'infoEmpty' => $this->translate('Showing 0 to 0 of 0 entries'),
+    'infoFiltered' => $this->translate('(filtered from _MAX_ total entries)'),
+    'emptyTable' => $this->translate('No data available in table'),
+    'zeroRecords' => $this->translate('No matching records found'),
+    'loadingRecords' => $this->translate('Loading...'),
+    'paginate' => [
+        'previous' => $this->translate('Previous'),
+        'next' => $this->translate('Next'),
+    ],
+    'pages' => $this->translate('Pages of the list'),
+    // Screen readers read these.
+    'aria' => [
+        'orderable' => $this->translate(': Activate to sort'),
+        'orderableReverse' => $this->translate(': Activate to invert sorting'),
+        // A sort is never removed, so the last direction leads back to the first.
+        'orderableRemove' => $this->translate(': Activate to invert sorting'),
+        'paginate' => [
+            'previous' => $this->translate('Previous'),
+            'next' => $this->translate('Next'),
+        ],
+    ],
+];
+?>
+<script src="<?php echo $this->basePath('assets/js/dataTables.min.js'); ?>" type="text/javascript"></script>
+<script src="<?php echo $this->basePath('assets/js/dataTables.bootstrap.min.js'); ?>" type="text/javascript"></script>
+<script>
+    window.listLabels = <?= \Application\Service\CommonService::jsonEncode($labels); ?>;
+</script>
+<script src="<?php echo $this->basePath('assets/js/lists.js'); ?>" type="text/javascript"></script>

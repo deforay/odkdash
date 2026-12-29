@@ -1,4 +1,3 @@
-<link rel="stylesheet" type="text/css" href="<?php echo $this->basePath('assets/css/dataTables.bootstrap.min.css'); ?>" />
 <link rel="stylesheet" href="<?php echo $this->basePath('assets/css/daterangepicker.css'); ?>" type="text/css" />
 <div class="am-content">
 	<div class="page-head">
@@ -175,7 +174,7 @@
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="11" class="dataTables_empty"><?= $this->translate('Loading data from server'); ?></td>
+									<td colspan="11" class="dt-empty"><?= $this->translate('Loading data from server'); ?></td>
 								</tr>
 							</tbody>
 						</table>
@@ -191,96 +190,34 @@
 </div>
 
 
-<script type="text/javascript" src="<?php echo $this->basePath('assets/js/jquery.dataTables.min.js'); ?>"></script>
-<script type="text/javascript" src="<?php echo $this->basePath('assets/js/dataTables.bootstrap.min.js'); ?>"></script>
+<?= $this->partial('partials/lists.phtml') ?>
 <?= $this->partial('partials/date-ranges.phtml') ?>
 
 <script type="text/javascript">
 	var oTable = null;
 	$(document).ready(function() {
 		$('#province').mentat({ width: '100%', placeholder: 'Select Province/District(s)' });
-		oTable = $('.datatables').dataTable({
-			"bScrollCollapse": true,
-			"bRetrieve": true,
-			"pageLength": 50,
-			"aoColumns": [{
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}, {
-				"sClass": "center"
-			}],
-			"aaSorting": [
-				[1, "desc"]
-			],
-			"bProcessing": true,
-			"bServerSide": true,
-			"sAjaxSource": "<?php echo $this->url('spi-v3-reports', array('action' => 'facility-report')); ?>",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-				aoData.push({
-					"name": "auditRndNo",
-					"value": $("#auditRndNo").val()
-				});
-				aoData.push({
-					"name": "dateRange",
-					"value": $("#dateRange").val()
-				});
-				aoData.push({
-					"name": "testPoint",
-					"value": $("#testPoint").val()
-				});
-				aoData.push({
-					"name": "testPointName",
-					"value": $("#testPointName").val()
-				});
-				aoData.push({
-					"name": "level",
-					"value": $("#level").val()
-				});
-				aoData.push({
-					"name": "province",
-					"value": $("#province").val()
-				});
-				aoData.push({
-					"name": "district",
-					"value": $("#district").val()
-				});
-				aoData.push({
-					"name": "affiliation",
-					"value": $("#affiliation").val()
-				});
-				aoData.push({
-					"name": "scoreLevel",
-					"value": $("#scoreLevel").val()
-				});
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": function(json) {
-						$.unblockUI();
-						fnCallback(json);
-					}
-				});
+		oTable = initList('.datatables', {
+			url: "<?php echo $this->url('spi-v3-reports', array('action' => 'facility-report')); ?>",
+			columns: Array.from({ length: 12 }, function () { return { className: 'center' }; }),
+			order: [[1, 'desc']],
+			pageLength: 50,
+			retrieve: true,
+			filters: function () {
+				return {
+					auditRndNo: $("#auditRndNo").val(),
+					dateRange: $("#dateRange").val(),
+					testPoint: $("#testPoint").val(),
+					testPointName: $("#testPointName").val(),
+					level: $("#level").val(),
+					province: $("#province").val(),
+					district: $("#district").val(),
+					affiliation: $("#affiliation").val(),
+					scoreLevel: $("#scoreLevel").val()
+				};
+			},
+			onData: function (json) {
+				$.unblockUI();
 			}
 		});
 		initDateRange('#dateRange');
@@ -305,7 +242,7 @@
 
 	function getReport() {
 		$.blockUI();
-		oTable.fnDraw();
+		oTable.draw();
 	}
 
 	function getTestingPointTypeNames() {

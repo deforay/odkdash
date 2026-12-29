@@ -16913,27 +16913,35 @@ table.dataTable {
   margin: 0 !important;
 }
 
-div.dataTables_wrapper div.dataTables_info {
+/* The arrows take the color of the heading they are in. */
+table.dataTable thead {
+  --dt-order-arrow_color: currentColor;
+  --dt-order-arrow_color-current: currentColor;
+  --dt-order-arrow_opacity: 0.4;
+  --dt-order-arrow_opacity-current: 1;
+}
+
+div.dt-container div.dt-info {
   color: #767676;
   padding-top: 9px;
 }
 
-div.dataTables_wrapper div.dataTables_paginate ul.pagination {
+div.dt-container div.dt-paging ul.pagination {
   margin: 0;
 }
 
-div.dataTables_wrapper div.dataTables_filter input {
+div.dt-container div.dt-search input {
   padding-top: 6px;
   padding-bottom: 6px;
 }
 
-div.dataTables_wrapper div.dataTables_length label, div.dataTables_wrapper div.dataTables_filter label {
+div.dt-container div.dt-length label, div.dt-container div.dt-search label {
   margin-bottom: 0;
   font-size: 13px;
   color: #767676;
 }
 
-div.dataTables_wrapper div.dataTables_length label select {
+div.dt-container div.dt-length label select {
   padding: 2px;
 }
 
