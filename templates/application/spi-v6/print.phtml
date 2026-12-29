@@ -4910,7 +4910,7 @@ mso-hansi-theme-font:major-latin'></span></b></p>
   height:20.25pt'>
                                                 <p class=MsoNormal style='margin-bottom:0cm;margin-bottom:.0001pt;line-height:
   normal'><span style='font-family:Arial;mso-ascii-theme-font:major-latin;
-  mso-hansi-theme-font:major-latin'>% <?= $this->translate('Score'); ?> = <?php echo round($formData['AUDIT_SCORE_PERCANTAGE'] ?? $formData['AUDIT_SCORE_PERCENTAGE'], 2); ?> % </span></p>
+  mso-hansi-theme-font:major-latin'>% <?= $this->translate('Score'); ?> = <?php echo round((float) ($formData['AUDIT_SCORE_PERCANTAGE'] ?? $formData['AUDIT_SCORE_PERCENTAGE']), 2); ?> % </span></p>
                                         </td>
                                 </tr>
                         </table>
