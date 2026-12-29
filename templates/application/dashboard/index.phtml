@@ -141,7 +141,7 @@ $config = $this->GlobalConfigHelper();
 												continue;
 											}
 										?>
-											<option value="<?php echo $this->escapeHtml($levelName['province']); ?>"><?php echo $this->escapeHtml(ucwords($levelName['province'])); ?></option>
+											<option value="<?php echo $this->escapeHtml($levelName['province']); ?>"><?php echo $this->escapeHtml(ucwords((string) $levelName['provinceName'])); ?></option>
 										<?php
 										}
 										?>
@@ -164,6 +164,7 @@ $config = $this->GlobalConfigHelper();
 										<option value="2">2</option>
 										<option value="3">3</option>
 										<option value="4">4</option>
+										<option value="none"><?= $this->translate('No score'); ?></option>
 									</select>
 								</div>
 								<label for="testPoint" class="col-sm-2 control-label"><?= $this->translate('Type of Testing Point'); ?></label>
@@ -459,6 +460,7 @@ $config = $this->GlobalConfigHelper();
 		$loginContainer = new \Application\Session\Container('credo');
 		$role = $loginContainer->roleCode;
 		$acl = (isset($this->layout()->acl) && $this->layout()->acl != "") ? ($this->layout()->acl) : null;
+		$canOpenList = $acl != null && $acl->isAllowed($role, 'Application\Controller\SpiV3Controller', 'view-data');
 		if ($acl != null && $acl->isAllowed($role, 'Application\Controller\SpiV3Controller', 'edit')) {
 			$update = true;
 		} else {
@@ -642,7 +644,8 @@ $config = $this->GlobalConfigHelper();
 
 		];
 
-		<?php $total = $perf1[0]['level0'] + $perf1[0]['level1'] + $perf1[0]['level2'] + $perf1[0]['level3'] + $perf1[0]['level4']; ?>
+		<?= $this->partial('partials/no-score-slice', ['audits' => (int) $perf1[0]['noScore'], 'url' => "'/view-data?source=apall&level=none'"]) ?>
+		<?php $total = $perf1[0]['level0'] + $perf1[0]['level1'] + $perf1[0]['level2'] + $perf1[0]['level3'] + $perf1[0]['level4'] + $perf1[0]['noScore']; ?>
 
 		$('#widget-top-1').highcharts({
 			chart: {
@@ -694,7 +697,7 @@ $config = $this->GlobalConfigHelper();
 					events: {
 						click: function(e) {
 							//console.log(e.point.url);
-							window.open(e.point.url, '_blank');
+							openList(e.point.url);
 							e.preventDefault();
 						}
 					}
@@ -721,39 +724,40 @@ $config = $this->GlobalConfigHelper();
 					color: color1,
 					name: "<?= $this->translate('Level 0 (Below 40)'); ?>",
 					number: "<?php echo $this->translate('No. of Audits') . " " . $perflast30[0]['level0']; ?>",
-					url: '/view-data?source=ap&level=level0&drange=' + $("#spiRTv3").val()
+					url: scoreListUrl(0)
 				},
 				{
 					y: <?php echo $perflast30[0]['level1']; ?>,
 					color: color2,
 					name: "<?= $this->translate('Level 1 (40-59)'); ?>",
 					number: "<?php echo $this->translate('No. of Audits') . " " . $perflast30[0]['level1']; ?>",
-					url: '/view-data?source=ap&level=level1&drange=' + $("#spiRTv3").val()
+					url: scoreListUrl(1)
 				},
 				{
 					y: <?php echo $perflast30[0]['level2']; ?>,
 					color: color3,
 					name: "<?= $this->translate('Level 2 (60-79)'); ?>",
 					number: "<?php echo $this->translate('No. of Audits') . " " . $perflast30[0]['level2']; ?>",
-					url: '/view-data?source=ap&level=level2&drange=' + $("#spiRTv3").val()
+					url: scoreListUrl(2)
 				},
 				{
 					y: <?php echo $perflast30[0]['level3']; ?>,
 					color: color4,
 					name: "<?= $this->translate('Level 3 (80-89)'); ?>",
 					number: "<?php echo $this->translate('No. of Audits') . " " . $perflast30[0]['level3']; ?>",
-					url: '/view-data?source=ap&level=level3&drange=' + $("#spiRTv3").val()
+					url: scoreListUrl(3)
 				},
 				{
 					y: <?php echo $perflast30[0]['level4']; ?>,
 					color: color5,
 					name: "<?= $this->translate('Level 4 (90 and above)'); ?>",
 					number: "<?php echo $this->translate('No. of Audits') . " " . $perflast30[0]['level4']; ?>",
-					url: '/view-data?source=ap&level=level4&drange=' + $("#spiRTv3").val()
+					url: scoreListUrl(4)
 				},
 			];
 
-			<?php $total = $perflast30[0]['level0'] + $perflast30[0]['level1'] + $perflast30[0]['level2'] + $perflast30[0]['level3'] + $perflast30[0]['level4']; ?>
+			<?= $this->partial('partials/no-score-slice', ['audits' => (int) $perflast30[0]['noScore'], 'url' => "scoreListUrl('none')"]) ?>
+			<?php $total = $perflast30[0]['level0'] + $perflast30[0]['level1'] + $perflast30[0]['level2'] + $perflast30[0]['level3'] + $perflast30[0]['level4'] + $perflast30[0]['noScore']; ?>
 			$('#widget-top-2').highcharts({
 				chart: {
 					plotBackgroundColor: null,
@@ -806,7 +810,7 @@ $config = $this->GlobalConfigHelper();
 					point: {
 						events: {
 							click: function(e) {
-								window.open(e.point.url, '_blank');
+								openList(e.point.url);
 								e.preventDefault();
 							}
 						}
@@ -871,7 +875,8 @@ $config = $this->GlobalConfigHelper();
 				url: '/view-data?source=apl180&level=level4'
 			}
 		];
-		<?php $total = $perflast180[0]['level0'] + $perflast180[0]['level1'] + $perflast180[0]['level2'] + $perflast180[0]['level3'] + $perflast180[0]['level4']; ?>
+		<?= $this->partial('partials/no-score-slice', ['audits' => (int) $perflast180[0]['noScore'], 'url' => "'/view-data?source=apl180&level=none'"]) ?>
+		<?php $total = $perflast180[0]['level0'] + $perflast180[0]['level1'] + $perflast180[0]['level2'] + $perflast180[0]['level3'] + $perflast180[0]['level4'] + $perflast180[0]['noScore']; ?>
 		$('#widget-top-3').highcharts({
 			chart: {
 				plotBackgroundColor: null,
@@ -921,7 +926,7 @@ $config = $this->GlobalConfigHelper();
 				point: {
 					events: {
 						click: function(e) {
-							window.open(e.point.url, '_blank');
+							openList(e.point.url);
 							e.preventDefault();
 						}
 					}
@@ -946,21 +951,11 @@ $config = $this->GlobalConfigHelper();
 			if ($counter == 20) {
 				break;
 			}
-			$percentage = $row['AUDIT_SCORE_PERCANTAGE'] ?? $row['AUDIT_SCORE_PERCENTAGE'];
-			$percent = \App\Audit\AuditScore::percent($percentage);
-			if ($percent < 40) {
-				$color = '#FF0000';
-			} else if ($percent >= 40 && $percent < 60) {
-				$color = '#FFA500';
-			} else if ($percent >= 60 && $percent < 80) {
-				$color = '#FFFF00';
-			} else if ($percent >= 80 && $percent < 90) {
-				$color = '#8DD63E';
-			} else if ($percent >= 90) {
-				$color = '#528A16';
-			}
+			$percentage = $row['AUDIT_SCORE_PERCANTAGE'] ?? $row['AUDIT_SCORE_PERCENTAGE'] ?? null;
+			$level = \App\Audit\AuditScore::level($percentage);
+			$color = \App\Audit\AuditScore::chartColour($level);
 
-			$barData[] = "{ y : " . round($percentage, 2) . ", color : '" . $color . "' }";
+			$barData[] = "{ y : " . (\App\Audit\AuditScore::shown($percentage) ?? 'null') . ", color : '" . $color . "' }";
 			$volumeData[] = (isset($row['avgMonthTesting']) ? $row['avgMonthTesting'] : 0);
 			$labNameData[] = \Application\Service\CommonService::jsonEncode($this->translate('Date') . ' : ' . $this->humanReadableDateFormat($row['assesmentofaudit']) . '<br> ' . $this->translate('Facility Name') . ' : ' . \Application\Service\CommonService::escapeHtml($row['facilityname']) . ' <br> ' . $this->translate('Testing Point Name') . ' : ' . \Application\Service\CommonService::escapeHtml($row['testingpointname']) . '<br>');
 			$counter++;
@@ -1061,20 +1056,26 @@ $config = $this->GlobalConfigHelper();
 
 	}
 
+<?= $this->partial('partials/score-chart-links', ['list' => '/view-data', 'allowed' => $canOpenList, 'score' => $perflast30[0] ?? []]) ?>
+
 	function getspiRTv3() {
-		dateRange = $("#spiRTv3").val();
-		$.post("<?php echo $this->url('spi-v3-form', array('action' => 'spirtv3-datewise')); ?>", {
-				dateRange: dateRange,
-				auditRndNo: $("#auditRndNoFilter").val(),
-				testPoint: $("#testPoint").val(),
-				testPointName: $("#testPointName").val(),
-				level: $("#level").val(),
-				affiliation: $("#affiliation").val(),
-				province: $("#provinceDistrict").val(),
-				district: $("#district").val(),
-				scoreLevel: $("#scoreLevel").val()
-			},
+		var filters = requestedScoreFilters = {
+			dateRange: $("#spiRTv3").val(),
+			auditRndNo: $("#auditRndNoFilter").val(),
+			testPoint: $("#testPoint").val(),
+			testPointName: $("#testPointName").val(),
+			level: $("#level").val(),
+			affiliation: $("#affiliation").val(),
+			province: $("#provinceDistrict").val(),
+			district: $("#district").val(),
+			scoreLevel: $("#scoreLevel").val()
+		};
+		$.post("<?php echo $this->url('spi-v3-form', array('action' => 'spirtv3-datewise')); ?>", filters,
 			function(data) {
+				if (filters !== requestedScoreFilters) {
+					return;
+				}
+				scoreFilters = filters;
 				$("#dateRangePickerValue").html(data);
 			});
 	}
@@ -1328,26 +1329,11 @@ $config = $this->GlobalConfigHelper();
 			if ($counter == 10) {
 				break;
 			}
-			$percentage = $row['AUDIT_SCORE_PERCANTAGE'] ?? $row['AUDIT_SCORE_PERCENTAGE'];
-			$percent = \App\Audit\AuditScore::percent($percentage);
-			if ($percent < 40) {
-				$color = '#FF0000';
-				$level = 0;
-			} else if ($percent >= 40 && $percent < 60) {
-				$color = '#FFA500';
-				$level = 1;
-			} else if ($percent >= 60 && $percent < 80) {
-				$color = '#FFFF00';
-				$level = 2;
-			} else if ($percent >= 80 && $percent < 90) {
-				$color = '#8DD63E';
-				$level = 3;
-			} else if ($percent >= 90) {
-				$color = '#528A16';
-				$level = 4;
-			}
+			$percentage = $row['AUDIT_SCORE_PERCANTAGE'] ?? $row['AUDIT_SCORE_PERCENTAGE'] ?? null;
+			$level = \App\Audit\AuditScore::level($percentage);
+			$color = \App\Audit\AuditScore::chartColour($level);
 
-			$levelData[] = "{ y : " . $level . ", color : '" . $color . "' }";
+			$levelData[] = "{ y : " . ($level ?? 'null') . ", color : '" . $color . "' }";
 			$volumeData[] = (isset($row['avgMonthTesting']) ? $row['avgMonthTesting'] : 0);
 			$testerData[] = (isset($row['NumberofTester']) ? $row['NumberofTester'] : 0);
 			$labNameData[] = \Application\Service\CommonService::jsonEncode($this->translate('Date') . ' : ' . $this->humanReadableDateFormat($row['assesmentofaudit']) . '<br> ' . $this->translate('Facility Name') . ' : ' . \Application\Service\CommonService::escapeHtml($row['facilityname']) . ' <br> ' . $this->translate('Testing Point Name') . ' : ' . \Application\Service\CommonService::escapeHtml($row['testingpointname']) . '<br>');
@@ -1559,8 +1545,8 @@ $config = $this->GlobalConfigHelper();
 			var testVolumeDate = $("#testingVolumeDate").val();
 			params = '&drange=' + testVolumeDate;
 		} else if (source == 'ap') {
-			var auditDate = $("#spiRTv3").val();
-			params = '&drange=' + auditDate;
+			window.open(scoreListUrl(scoreFilters.scoreLevel || ''), '_blank');
+			return;
 		} else if (source == 'apspi') {
 			if ($("#auditRndNo").val() == null) {
 				var auditRoundNo = '';

@@ -1,0 +1,48 @@
+<?php
+
+/**
+ * The script that opens the list of audits behind a chart of a dashboard.
+ *
+ * $list is the address of the list, $allowed whether the user may open it,
+ * and $score the figures of the score chart, for the dates it shows.
+ */
+
+$dates = $this->humanReadableDateFormat($score['oldestDate'] ?? '') . ' - ' . $this->humanReadableDateFormat($score['newestDate'] ?? '');
+?>
+	var canOpenList = <?= $allowed ? 'true' : 'false' ?>;
+
+	// The buttons that open the same list.
+	$(function () {
+		if (!canOpenList) {
+			$('[onclick^="viewSpiV3Data("], [onclick^="viewSpiV6Data("]').hide();
+		}
+	});
+
+	// The filters of the score chart on the page, and of the last request for one.
+	var scoreFilters = { dateRange: <?= \Application\Service\CommonService::jsonEncode($dates) ?> };
+	var requestedScoreFilters = null;
+
+	// Opens the list of a point of a chart, when it has one that the user may see.
+	function openList(url) {
+		if (canOpenList && url) {
+			window.open(url, '_blank');
+		}
+	}
+
+	// The address of the list of the audits in the score chart, for one score
+	// level (0 to 4), for 'none' (no score) or for all ('').
+	function scoreListUrl(scoreLevel) {
+		return '<?= $list ?>?' + $.param({
+			source: 'ap',
+			level: scoreLevel === '' || scoreLevel === 'none' ? scoreLevel : 'level' + scoreLevel,
+			drange: scoreFilters.dateRange,
+			auditRndNo: scoreFilters.auditRndNo,
+			siteLevel: scoreFilters.level,
+			affiliation: scoreFilters.affiliation,
+			country: scoreFilters.country,
+			province: scoreFilters.province,
+			district: scoreFilters.district,
+			testPoint: scoreFilters.testPoint,
+			testPointName: scoreFilters.testPointName
+		});
+	}

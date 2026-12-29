@@ -1,0 +1,19 @@
+<?php
+
+/**
+ * Adds the audits without a score to the slices in the script's "data", as a
+ * grey slice. Adds nothing when every audit has a score.
+ *
+ * $audits is the number of those audits. $url is a script expression for the
+ * address of their list.
+ */
+
+if ($audits > 0) { ?>
+	data.push({
+		y: <?= (int) $audits ?>,
+		color: '<?= \App\Audit\AuditScore::chartColour(null) ?>',
+		name: <?= \Application\Service\CommonService::jsonEncode($this->translate('No score')) ?>,
+		number: <?= \Application\Service\CommonService::jsonEncode($this->translate('No. of Audits') . ' ' . (int) $audits) ?>,
+		url: <?= $url ?>
+	});
+<?php } ?>

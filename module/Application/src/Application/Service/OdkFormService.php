@@ -16,6 +16,7 @@ use JsonMachine\Items;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use App\Audit\AuditScore;
+use App\Audit\ScoreSummary;
 use Doctrine\DBAL\Connection;
 use CpChart\Chart\Radar;
 use App\Export\FacilityReport;
@@ -111,7 +112,6 @@ class OdkFormService
             $levelData = '';
             $affiliation = '';
             $province = '';
-            $scoreLevel = '';
             $testPoint = '';
             if (isset($params['auditRndNo']) && ($params['auditRndNo'] != "")) {
                 $auditRndNo = "Audit Round No. : " . $params['auditRndNo'];
@@ -129,11 +129,6 @@ class OdkFormService
             } else {
                 $province = "Province/District(s) : ";
             }
-            if (isset($params['scoreLevel']) && ($params['scoreLevel'] != "")) {
-                $scoreLevel = "Score Level : " . $params['scoreLevel'];
-            } else {
-                $scoreLevel = "Score Level : ";
-            }
             if (isset($params['testPoint']) && ($params['testPoint'] != "")) {
                 $testPoint = "Type of Testing Point : " . $params['testPoint'];
             } else {
@@ -145,6 +140,7 @@ class OdkFormService
                 // The list this export reruns was not opened in this session.
                 return "";
             }
+            $scoreLevel = self::scoreLevelText($stored['scoreLevel'] ?? '');
             $rows = $this->sm->get(Connection::class)->iterateAssociative($stored['sql'], $stored['values']);
             $filename = 'SPI-RT-CHECKLIST-version-3-' . time() . '.xlsx';
             $book = new Workbook(CommonService::downloadFile($filename), ['A1:Q1']);
@@ -152,10 +148,11 @@ class OdkFormService
             $book->addRow([$displayDate, $auditRndNo, $levelData, $affiliation, $province, $scoreLevel, $testPoint]);
             $written = $this->writeAuditRows($book, $rows);
             $book->addRow(['No.of Audit(s)    : ' . $written['count']]);
-            $book->addRow(['Avg. Audit Score    : ' . ($written['count'] > 0 ? round($written['auditScore'] / $written['count'], 2) : '')]);
+            $book->addRow(['Avg. Audit Score    : ' . $written['scores']->average()]);
             foreach (self::SCORE_LEVEL_LABELS as $level => $label) {
-                $book->addRow([$label . ($written['count'] > 0 ? $written['levels'][$level] : '')]);
+                $book->addRow([$label . ($written['count'] > 0 ? $written['scores']->levels[$level] : '')]);
             }
+            $book->addRow([self::NO_SCORE_LABEL . ($written['count'] > 0 ? $written['scores']->noScore : '')]);
             $book->close();
             $subject = '';
             $eventType = 'Export-All Data';
@@ -333,7 +330,7 @@ class OdkFormService
                         $aRow['POST_SCORE'],
                         $aRow['EQA_SCORE'],
                         $aRow['FINAL_AUDIT_SCORE'],
-                        round((float) ($aRow['AUDIT_SCORE_PERCANTAGE'] ?? $aRow['AUDIT_SCORE_PERCENTAGE']), 2),
+                        AuditScore::shown($aRow['AUDIT_SCORE_PERCANTAGE'] ?? $aRow['AUDIT_SCORE_PERCENTAGE'] ?? null),
                     ];
                 }
             })();
@@ -778,7 +775,6 @@ class OdkFormService
             $auditRndNo = '';
             $levelData = '';
             $affiliation = '';
-            $scoreLevel = '';
             $testPoint = '';
             if (isset($params['auditRndNo']) && ($params['auditRndNo'] != "")) {
                 $auditRndNo = "Audit Round No. : " . $params['auditRndNo'];
@@ -791,11 +787,7 @@ class OdkFormService
             } else {
                 $affiliation = "Affiliation : ";
             }
-            if (isset($params['scoreLevel']) && ($params['scoreLevel'] != "")) {
-                $scoreLevel = "Score Level : " . $params['scoreLevel'];
-            } else {
-                $scoreLevel = "Score Level : ";
-            }
+            $scoreLevel = self::scoreLevelText($params['scoreLevel'] ?? '');
             if (isset($params['testPoint']) && ($params['testPoint'] != "")) {
                 $testPoint = "Type of Testing Point : " . $params['testPoint'];
             } else {
@@ -846,16 +838,9 @@ class OdkFormService
             }
 
             if (isset($params['scoreLevel']) && $params['scoreLevel'] != '') {
-                if ($params['scoreLevel'] == 0) {
-                    $where[] = "FLOOR(spiv6.AUDIT_SCORE_PERCENTAGE + 0.5) < 40";
-                } elseif ($params['scoreLevel'] == 1) {
-                    $where[] = "FLOOR(spiv6.AUDIT_SCORE_PERCENTAGE + 0.5) >= 40 AND FLOOR(spiv6.AUDIT_SCORE_PERCENTAGE + 0.5) < 60";
-                } elseif ($params['scoreLevel'] == 2) {
-                    $where[] = "FLOOR(spiv6.AUDIT_SCORE_PERCENTAGE + 0.5) >= 60 AND FLOOR(spiv6.AUDIT_SCORE_PERCENTAGE + 0.5) < 80";
-                } elseif ($params['scoreLevel'] == 3) {
-                    $where[] = "FLOOR(spiv6.AUDIT_SCORE_PERCENTAGE + 0.5) >= 80 AND FLOOR(spiv6.AUDIT_SCORE_PERCENTAGE + 0.5) < 90";
-                } elseif ($params['scoreLevel'] == 4) {
-                    $where[] = "FLOOR(spiv6.AUDIT_SCORE_PERCENTAGE + 0.5) >= 90";
+                $band = AuditScore::filter('spiv6.AUDIT_SCORE_PERCENTAGE', $params['scoreLevel']);
+                if ($band !== null) {
+                    $where[] = $band;
                 }
             }
             if (!empty($loginContainer->token)) {
@@ -878,10 +863,11 @@ class OdkFormService
             $book->addRow([$displayDate, $auditRndNo, $levelData, $affiliation, $scoreLevel, $testPoint]);
             $written = $this->writeAuditRows($book, $rows);
             $book->addRow(['No.of Audit(s)    : ' . $written['count']]);
-            $book->addRow(['Avg. Audit Score    : ' . ($written['count'] > 0 ? round($written['auditScore'] / $written['count'], 2) : '')]);
+            $book->addRow(['Avg. Audit Score    : ' . $written['scores']->average()]);
             foreach (self::SCORE_LEVEL_LABELS as $level => $label) {
-                $book->addRow([$label . ($written['count'] > 0 ? $written['levels'][$level] : '')]);
+                $book->addRow([$label . ($written['count'] > 0 ? $written['scores']->levels[$level] : '')]);
             }
+            $book->addRow([self::NO_SCORE_LABEL . ($written['count'] > 0 ? $written['scores']->noScore : '')]);
             $book->close();
             $subject = '';
             $eventType = 'Export-D and S Data';
@@ -922,7 +908,6 @@ class OdkFormService
             $auditRndNo = '';
             $levelData = '';
             $affiliation = '';
-            $scoreLevel = '';
             $testPoint = '';
             if (isset($params['auditRndNo']) && ($params['auditRndNo'] != "")) {
                 $auditRndNo = "Audit Round No. : " . $params['auditRndNo'];
@@ -935,11 +920,6 @@ class OdkFormService
             } else {
                 $affiliation = "Affiliation : ";
             }
-            if (isset($params['scoreLevel']) && ($params['scoreLevel'] != "")) {
-                $scoreLevel = "Score Level : " . $params['scoreLevel'];
-            } else {
-                $scoreLevel = "Score Level : ";
-            }
             if (isset($params['testPoint']) && ($params['testPoint'] != "")) {
                 $testPoint = "Type of Testing Point : " . $params['testPoint'];
             } else {
@@ -950,6 +930,7 @@ class OdkFormService
                 // The list this export reruns was not opened in this session.
                 return "";
             }
+            $scoreLevel = self::scoreLevelText($stored['scoreLevel'] ?? '');
             $rows = $this->sm->get(Connection::class)->iterateAssociative($stored['sql'], $stored['values']);
             $filename = 'SPI-RRT--CHECKLIST-version-6-' . time() . '.xlsx';
             $book = new Workbook(CommonService::downloadFile($filename), ['A1:Q1']);
@@ -957,14 +938,15 @@ class OdkFormService
             $book->addRow([$displayDate, $auditRndNo, $levelData, $affiliation, $scoreLevel, $testPoint]);
             $written = $this->writeAuditRows($book, $rows, self::V6_AVERAGED_COLUMNS);
             $book->addRow(['No.of Audit(s)    : ' . $written['count']]);
-            $book->addRow(['Avg. Audit Score    : ' . ($written['count'] > 0 ? round(round($written['auditScore'] / $written['count'], 2)) : '')]);
+            $book->addRow(['Avg. Audit Score    : ' . ($written['scores']->average() === null ? '' : round($written['scores']->average()))]);
             foreach (self::V6_AVERAGED_COLUMNS as $column) {
                 $average = $written['count'] > 0 ? round($written['sums'][$column] / $written['count'], 2) : '';
                 $book->addRow(['Avg. ' . $column . ' Score    : ' . $average]);
             }
             foreach (self::SCORE_LEVEL_LABELS as $level => $label) {
-                $book->addRow([$label . ($written['count'] > 0 ? $written['levels'][$level] : '')]);
+                $book->addRow([$label . ($written['count'] > 0 ? $written['scores']->levels[$level] : '')]);
             }
+            $book->addRow([self::NO_SCORE_LABEL . ($written['count'] > 0 ? $written['scores']->noScore : '')]);
             $book->close();
             $subject = '';
             $eventType = 'Export-All Data';
@@ -989,7 +971,7 @@ class OdkFormService
         $MyData = new Data();
         if (count($result) > 0) {
             foreach ($result as $key => $data) {
-                $MyData->addPoints(array($data['level0'], $data['level1'], $data['level2'], $data['level3'], $data['level4']), "Level" . $key);
+                $MyData->addPoints(array($data['level0'], $data['level1'], $data['level2'], $data['level3'], $data['level4'], ...($data['noScore'] > 0 ? [$data['noScore']] : [])), "Level" . $key);
                 $MyData->setSerieDescription("Level" . $key);
                 $rgbColor = [];
                 //Create a loop.
@@ -1001,7 +983,7 @@ class OdkFormService
             }
         }
 
-        $percentage = $result[0]['level0'] + $result[0]['level1'] + $result[0]['level2'] + $result[0]['level3'] + $result[0]['level4'];
+        $percentage = $result[0]['level0'] + $result[0]['level1'] + $result[0]['level2'] + $result[0]['level3'] + $result[0]['level4'] + $result[0]['noScore'];
         if ($percentage == 0) {
             return null;
         }
@@ -1014,14 +996,17 @@ class OdkFormService
                 $this->translator->translate('Level 2 (60-79)') . "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;" . round(($result[0]['level2'] / $percentage) * 100, 1) . "%&nbsp;(" . $this->translator->translate('No. of Audits') . "&nbsp;" . $result[0]['level2'] . ")",
                 $this->translator->translate('Level 3 (80-89)') . "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;" . round(($result[0]['level3'] / $percentage) * 100, 1) . "%&nbsp;(" . $this->translator->translate('No. of Audits') . "&nbsp;" . $result[0]['level3'] . ")",
                 $this->translator->translate('Level 4 (90 and above)') . "&nbsp;" . round(($result[0]['level4'] / $percentage) * 100, 1) . "%&nbsp;(" . $this->translator->translate('No. of Audits') . "&nbsp;" . $result[0]['level4'] . ")",
+                ...($result[0]['noScore'] > 0 ? [$this->translator->translate('No score') . "&nbsp;" . round(($result[0]['noScore'] / $percentage) * 100, 1) . "%&nbsp;(" . $this->translator->translate('No. of Audits') . "&nbsp;" . $result[0]['noScore'] . ")"] : []),
             ),
             "Labels"
         );
         $MyData->setAbscissa("Labels");
 
         /* Create the pChart object */
-        $myPicture = new Image(400, 510, $MyData);
-        $myPicture->drawRectangle(0, 0, 390, 480, array("R" => 0, "G" => 0, "B" => 0));
+        // The legend needs one more line when there are audits without a score.
+        $legendLine = $result[0]['noScore'] > 0 ? 18 : 0;
+        $myPicture = new Image(400, 510 + $legendLine, $MyData);
+        $myPicture->drawRectangle(0, 0, 390, 480 + $legendLine, array("R" => 0, "G" => 0, "B" => 0));
         $path = FONT_PATH . DIRECTORY_SEPARATOR;
 
         /* Set the default font properties */
@@ -1031,6 +1016,8 @@ class OdkFormService
         $myPicture->setShadow(true, array("X" => 0, "Y" => 0, "R" => 0, "G" => 0, "B" => 0, "Alpha" => 0));
 
         $PieChart = new Pie($myPicture, $MyData);
+        // The audits without a score, grey as in the dashboard's charts.
+        $PieChart->setSliceColor(5, ["R" => 153, "G" => 153, "B" => 153]);
         $PieChart->draw2DPie(195, 195, array("Radius" => 190, "Border" => true));
         $PieChart->drawPieLegend(5, 390);
         $fileName = 'piechart-spiv6.png';
@@ -1488,7 +1475,7 @@ class OdkFormService
                         $aRow['EQA_SCORE'],
                         $aRow['RTRI_SCORE'],
                         $aRow['FINAL_AUDIT_SCORE'],
-                        $aRow['AUDIT_SCORE_PERCENTAGE'],
+                        AuditScore::shown($aRow['AUDIT_SCORE_PERCENTAGE']),
                     ];
                 }
             })();
@@ -1519,6 +1506,8 @@ class OdkFormService
         4 => 'Level 4(90)       : ',
     ];
 
+    private const string NO_SCORE_LABEL = 'No score          : ';
+
     /** The V6 columns whose average the all-data export prints under the audits. */
     private const V6_AVERAGED_COLUMNS = [
         'S0_Q_1_SURVEILLANCE_STUDY_PROTOCOL_ELIGIBILITY',
@@ -1538,21 +1527,25 @@ class OdkFormService
         'D0_S_8_PARTICIAPANTS_CORRECTLY_ENROLLED_IN_RTRI',
     ];
 
+    /** The score level filter at the top of an export. */
+    private static function scoreLevelText(mixed $choice): string
+    {
+        return 'Score Level : ' . ($choice === AuditScore::NO_SCORE ? 'No score' : $choice);
+    }
+
     /**
      * Writes the audits of an all-data export: a row of column names, then
-     * one row per audit. id, content and token are left out. An audit with a
-     * blank or non-numeric score has no score cell, so its later cells shift
-     * left. With no audits, the column names row is empty.
+     * one row per audit. id, content and token are left out. With no audits,
+     * the column names row is empty.
      *
      * @param iterable<array<string, mixed>> $rows
      * @param list<string> $summed Columns to add up across the audits.
-     * @return array{count: int, auditScore: float, levels: array<int, int>, sums: array<string, float>}
+     * @return array{count: int, scores: ScoreSummary, sums: array<string, float>}
      */
     private function writeAuditRows(Workbook $book, iterable $rows, array $summed = []): array
     {
         $count = 0;
-        $auditScore = 0.0;
-        $levels = [0, 0, 0, 0, 0];
+        $scores = new ScoreSummary();
         $sums = array_fill_keys($summed, 0.0);
         foreach ($rows as $audit) {
             if ($count === 0) {
@@ -1568,11 +1561,10 @@ class OdkFormService
                     $sums[$key] += $value;
                 }
                 if ($key == 'AUDIT_SCORE_PERCANTAGE' || $key == 'AUDIT_SCORE_PERCENTAGE') {
-                    if (!is_numeric($value)) {
-                        continue;
+                    // Text that is no score is blank, as in the lists.
+                    if ($scores->add($value) === null) {
+                        $value = '';
                     }
-                    $auditScore += $value;
-                    $levels[self::scoreLevel(AuditScore::percent($value))]++;
                 }
                 if ($key == 'today' || $key == 'assesmentofaudit') {
                     $value = CommonService::humanReadableDateFormat($value);
@@ -1584,19 +1576,7 @@ class OdkFormService
         if ($count === 0) {
             $book->addRow([]);
         }
-        return ['count' => $count, 'auditScore' => $auditScore, 'levels' => $levels, 'sums' => $sums];
-    }
-
-    /** 0 below 40, 1 from 40, 2 from 60, 3 from 80 and 4 from 90. */
-    private static function scoreLevel(float $score): int
-    {
-        return match (true) {
-            $score < 40 => 0,
-            $score < 60 => 1,
-            $score < 80 => 2,
-            $score < 90 => 3,
-            default => 4,
-        };
+        return ['count' => $count, 'scores' => $scores, 'sums' => $sums];
     }
 
     /**
@@ -2337,7 +2317,6 @@ class OdkFormService
             $levelData = isset($params[7]['value']) && ($params[7]['value'] != "") ? "Level : " . $params[7]['value'] : "Level : ";
             $affiliation = isset($params[10]['value']) && ($params[10]['value'] != "") ? "Affiliation : " . $params[10]['value'] : "Affiliation : ";
             $province = isset($params[8]['value']) && ($params[8]['value'] != "") ? "Province : " . $params[8]['value'] : "Province : ";
-            $scoreLevel = isset($params[7]['value']) && ($params[7]['value'] != "") ? "Score Level : " . $params[7]['value'] : "Score Level : ";
             $testPoint = isset($params[5]['value']) && ($params[5]['value'] != "") ? "Type of Testing Point : " . $params[5]['value'] : "Type of Testing Point : ";
             $source = $params[0]['value'];
 
@@ -2346,15 +2325,11 @@ class OdkFormService
                 // The list this export reruns was not opened in this session.
                 return "";
             }
+            $scoreLevel = self::scoreLevelText($stored['scoreLevel'] ?? '');
             $rows = $this->sm->get(Connection::class)->iterateAssociative($stored['sql'], $stored['values']);
             $count = 0;
 
-            $auditScore = 0;
-            $levelZero = [];
-            $levelOne = [];
-            $levelTwo = [];
-            $levelThree = [];
-            $levelFour = [];
+            $scores = new ScoreSummary();
 
             // An unrecognised source exports an empty sheet rather than failing.
             $excelName = 'audit-export';
@@ -2399,29 +2374,10 @@ class OdkFormService
             $book->addRow($fieldNames);
             foreach ($rows as $aRow) {
                 $count++;
-                // The audit dates source selects no score.
-                $scorePer = round((float) ($aRow['AUDIT_SCORE_PERCENTAGE'] ?? 0));
                 $row = [];
                 $level = null;
                 if ($source == 'hv' || $source == 'la' || $source == 'apall' || $source == 'apl180' || $source == 'ap') {
-                    // A blank score counts as 0, as the list's summary counts it.
-                    $auditScore += (float) $aRow['AUDIT_SCORE_PERCENTAGE'];
-                    if (isset($scorePer) && $scorePer < 40) {
-                        $level = 0;
-                        $levelZero[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-                    } elseif (isset($scorePer) && $scorePer >= 40 && $scorePer < 60) {
-                        $level = 1;
-                        $levelOne[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-                    } elseif (isset($scorePer) && $scorePer >= 60 && $scorePer < 80) {
-                        $level = 2;
-                        $levelTwo[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-                    } elseif (isset($scorePer) && $scorePer >= 80 && $scorePer < 90) {
-                        $level = 3;
-                        $levelThree[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-                    } elseif (isset($scorePer) && $scorePer >= 90) {
-                        $level = 4;
-                        $levelFour[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-                    }
+                    $level = $scores->add($aRow['AUDIT_SCORE_PERCENTAGE']) ?? 'No score';
                 }
                 if ($source == 'hv') {
                     $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
@@ -2434,7 +2390,7 @@ class OdkFormService
                     $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
                     $row[] = ucwords((string) $aRow['facilityname']);
                     $row[] = (isset($aRow['testingpointname']) && $aRow['testingpointname'] != "" ? $aRow['testingpointname'] : $aRow['testingpointtype']);
-                    $row[] = round((float) ($aRow['AUDIT_SCORE_PERCENTAGE']), 2);
+                    $row[] = AuditScore::shown($aRow['AUDIT_SCORE_PERCENTAGE']);
                     $row[] = (isset($aRow['client_tested_HIV_PM']) ? $aRow['client_tested_HIV_PM'] : 0);
                 } elseif ($source == 'ad') {
                     $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
@@ -2449,7 +2405,7 @@ class OdkFormService
                     $row[] = ucwords((string) $aRow['level']);
                     $row[] = ucwords((string) $aRow['affiliation']);
                     $row[] = $level;
-                    $row[] = round((float) ($aRow['AUDIT_SCORE_PERCENTAGE']), 2);
+                    $row[] = AuditScore::shown($aRow['AUDIT_SCORE_PERCENTAGE']);
                 } elseif ($source == 'apspi') {
                     $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
                     $row[] = round((float) ($aRow['PERSONAL_SCORE']), 2);
@@ -2462,22 +2418,13 @@ class OdkFormService
                 }
                 $book->addRow($row);
             }
-            $outputScore['avgAuditScore'] = ($count > 0) ? round($auditScore / $count, 2) : 0;
-            $outputScore['levelZeroCount'] = count($levelZero);
-            $outputScore['levelOneCount'] = count($levelOne);
-            $outputScore['levelTwoCount'] = count($levelTwo);
-            $outputScore['levelThreeCount'] = count($levelThree);
-            $outputScore['levelFourCount'] = count($levelFour);
-
             if ($source == 'apl180' || $source == 'apall' || $source == 'ap') {
                 $book->addRow(['No.of Audit(s)    : ' . $count]);
-                $book->addRow(['Avg. Audit Score    : ' . $outputScore['avgAuditScore']]);
-
-                $book->addRow(['Level 0(Below 40) : ' . $outputScore['levelZeroCount']]);
-                $book->addRow(['Level 1(40-59)    : ' . $outputScore['levelOneCount']]);
-                $book->addRow(['Level 2(60-79)    : ' . $outputScore['levelTwoCount']]);
-                $book->addRow(['Level 3(80-89)    : ' . $outputScore['levelThreeCount']]);
-                $book->addRow(['Level 4(90)       : ' . $outputScore['levelFourCount']]);
+                $book->addRow(['Avg. Audit Score    : ' . $scores->average()]);
+                foreach (self::SCORE_LEVEL_LABELS as $level => $label) {
+                    $book->addRow([$label . $scores->levels[$level]]);
+                }
+                $book->addRow([self::NO_SCORE_LABEL . $scores->noScore]);
             }
             $book->close();
             $subject = '';

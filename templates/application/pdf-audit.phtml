@@ -11,8 +11,6 @@ use App\Pdf\SpiAudit;
 
 $audit = new SpiAudit($formData, $configData['language'], $version);
 $isV3 = $version === 3;
-$score = $audit->score($isV3 ? 'AUDIT_SCORE_PERCANTAGE' : 'AUDIT_SCORE_PERCENTAGE');
-$level = SpiAudit::level($score);
 
 // Two labels hold a text on each line, and the report uses some of the lines.
 $summary = array_map('trim', explode("\n", $audit->label('SUMMARY/info17')));
@@ -29,6 +27,7 @@ $levels = array_map(static fn(array $level): array => [$level[0], rtrim($level[1
 $words = [
     'section' => 'SECTION',
     'score' => 'Score',
+    'noScore' => 'No score',
     'levels' => 'Levels',
     'percent' => $percentLabel,
     'description' => 'Description of results',
@@ -49,6 +48,7 @@ if ($audit->language === 'Portuguese') {
     $words = [
         'section' => 'SECÇÃO',
         'score' => 'Pontuação',
+        'noScore' => 'Sem pontuação',
         'levels' => 'NIVEL',
         'percent' => 'PONTUACAO EM %',
         'description' => 'DESCRIÇAO DOS RESULTADOS',
@@ -72,6 +72,7 @@ if ($audit->language === 'Portuguese') {
     $levels[4][1] = '90% a más';
     $words = [
         'score' => 'Punteo',
+        'noScore' => 'Sin puntuación',
         'levels' => 'Nivel',
         'percent' => '% Puntaje',
         'description' => 'Descripción de los resultados',
@@ -252,8 +253,7 @@ $answerCells = static function (string $question, string $comment) use ($audit, 
         <td style="width: 38%;">
             <?= ($summary[8] ?? '') . ' ' . $audit->value('FINAL_AUDIT_SCORE') ?><br>
             <?= ($summary[9] ?? '') . ' ' . $audit->value('MAX_AUDIT_SCORE') ?><br>
-            <?= $percentLabel . ' = ' . round($score, 2) ?>%
-            &nbsp;<span style="<?= SpiAudit::levelStyle($level) ?>">&nbsp; <?= $levels[$level][0] ?> &nbsp;</span>
+            <?= $audit->result($isV3 ? 'AUDIT_SCORE_PERCANTAGE' : 'AUDIT_SCORE_PERCENTAGE', $percentLabel, array_column($levels, 0), $words['noScore']) ?>
         </td>
     </tr>
 </table>

@@ -15,26 +15,11 @@
             if ($counter == 10) {
                 break;
             }
-            $percentage = $row['AUDIT_SCORE_PERCANTAGE'] ?? $row['AUDIT_SCORE_PERCENTAGE'];
-            $percent = \App\Audit\AuditScore::percent($percentage);
-            if ($percent < 40) {
-                $color = '#FF0000';
-                $level = 0;
-            } else if ($percent >= 40 && $percent < 60) {
-                $color = '#FFA500';
-                $level = 1;
-            } else if ($percent >= 60 && $percent < 80) {
-                $color = '#FFFF00';
-                $level = 2;
-            } else if ($percent >= 80 && $percent < 90) {
-                $color = '#8DD63E';
-                $level = 3;
-            } else if ($percent >= 90) {
-                $color = '#528A16';
-                $level = 4;
-            }
+            $percentage = $row['AUDIT_SCORE_PERCANTAGE'] ?? $row['AUDIT_SCORE_PERCENTAGE'] ?? null;
+            $level = \App\Audit\AuditScore::level($percentage);
+            $color = \App\Audit\AuditScore::chartColour($level);
 
-            $levelData[] = "{ y : " . $level . ", color : '" . $color . "' }";
+            $levelData[] = "{ y : " . ($level ?? 'null') . ", color : '" . $color . "' }";
             // The column is text. A blank or other text plots as 0.
             $volumeData[] = (float) ($row['client_tested_HIV_PM'] ?? 0);
             $testerData[] = (isset($row['NumberofTester']) ? $row['NumberofTester'] : 0);

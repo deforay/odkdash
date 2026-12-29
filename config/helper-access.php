@@ -151,11 +151,6 @@ return array (
         0 => 'Application\\Controller\\DashboardController',
         1 => 'index',
       ),
-      1 => 
-      array (
-        0 => 'Application\\Controller\\DashboardV6Controller',
-        1 => 'index',
-      ),
     ),
     'index' => 
     array (
@@ -574,6 +569,11 @@ return array (
       ),
       3 => 
       array (
+        0 => 'Application\\Controller\\SpiV3Controller',
+        1 => 'view-data',
+      ),
+      4 => 
+      array (
         0 => 'Application\\Controller\\SpiV3ReportsController',
         1 => 'facility-report',
       ),
@@ -638,11 +638,6 @@ return array (
       0 => 
       array (
         0 => 'Application\\Controller\\DashboardController',
-        1 => 'index',
-      ),
-      1 => 
-      array (
-        0 => 'Application\\Controller\\IndexController',
         1 => 'index',
       ),
     ),

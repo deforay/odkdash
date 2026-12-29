@@ -79,7 +79,7 @@ class Module
                     public function __invoke($diContainer)
                     {
                         $dbConnection = $diContainer->get(\Doctrine\DBAL\Connection::class);
-                        return new SpiFormVer3Table($dbConnection);
+                        return new SpiFormVer3Table($dbConnection, $diContainer->get('translator'));
                     }
                 },
                 'SpiFormVer6Table' => new class

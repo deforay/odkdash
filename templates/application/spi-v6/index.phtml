@@ -188,6 +188,7 @@ $userMappingType = $sessionLogin->userMappingType;
                       <option value="2">2</option>
                       <option value="3">3</option>
                       <option value="4">4</option>
+                      <option value="none"><?= $this->translate('No score'); ?></option>
                     </select>
                   </div>
                 </div>
@@ -342,6 +343,11 @@ $userMappingType = $sessionLogin->userMappingType;
           <td style="padding-left:1%;"><strong><?= $this->translate('Level 4<br>(90 and above)'); ?></strong></td>
           <td style="text-align:center;">:&nbsp;</td>
           <td id="level4"></td>
+          <td style="width:2%;"></td>
+          <td style="width:2%;background-color:#999999;"></td>
+          <td style="padding-left:1%;"><strong><?= $this->translate('No score'); ?></strong></td>
+          <td style="text-align:center;">:&nbsp;</td>
+          <td id="noScore"></td>
         </tr>
       </table>
     </div>
@@ -458,12 +464,13 @@ $userMappingType = $sessionLogin->userMappingType;
       onData: function (json) {
         $.unblockUI();
         $("#totalAudit").html(json.iTotalDisplayRecords);
-        $("#avgAuditScore").html(json.avgAuditScore + "%");
+        $("#avgAuditScore").html(json.avgAuditScore === null ? "-" : json.avgAuditScore + "%");
         $("#level0").html(json.levelZeroCount);
         $("#level1").html(json.levelOneCount);
         $("#level2").html(json.levelTwoCount);
         $("#level3").html(json.levelThreeCount);
         $("#level4").html(json.levelFourCount + "&nbsp;");
+        $("#noScore").html(json.noScoreCount + "&nbsp;");
         updateNeedsAttention(json.unassigned, json.duplicate);
       }
     });

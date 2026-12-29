@@ -76,6 +76,16 @@
     return fields;
   }
 
+  // The chosen values of a filter as fields that PHP reads as a list. A list
+  // sent as one field is joined with commas, which splits a name that has one.
+  window.listField = function (name, values) {
+    var fields = {};
+    (values || []).forEach(function (value, i) {
+      fields[name + '[' + i + ']'] = value;
+    });
+    return fields;
+  };
+
   window.initList = function (selector, options) {
     var url = options.url;
     var filters = options.filters || function () { return {}; };

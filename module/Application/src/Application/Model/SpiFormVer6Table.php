@@ -5,6 +5,7 @@ namespace Application\Model;
 use Doctrine\DBAL\Connection;
 use App\Audit\AuditScore;
 use App\Audit\FormChoice;
+use App\Audit\ScoreSummary;
 use App\Db\DataTables;
 use Application\Session\Container;
 use Application\I18n\Translator;
@@ -913,12 +914,7 @@ class SpiFormVer6Table
             $values
         );
 
-        $auditScore = 0;
-        $levelZero = [];
-        $levelOne = [];
-        $levelTwo = [];
-        $levelThree = [];
-        $levelFour = [];
+        $summary = new ScoreSummary();
         $minDate = null;
         $maxDate = null;
         foreach ($rResult as $aRow) {
@@ -932,34 +928,15 @@ class SpiFormVer6Table
             if ($maxDate === null || $auditDate > $maxDate) {
                 $maxDate = $auditDate;
             }
-            $scorePer = round((float) $aRow['AUDIT_SCORE_PERCENTAGE']);
-            $row = [];
-            $auditScore += (float) $aRow['AUDIT_SCORE_PERCENTAGE'];
-            if (isset($scorePer) && $scorePer < 40) {
-                $level = 0;
-                $levelZero[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-            } elseif (isset($scorePer) && $scorePer >= 40 && $scorePer < 60) {
-                $level = 1;
-                $levelOne[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-            } elseif (isset($scorePer) && $scorePer >= 60 && $scorePer < 80) {
-                $level = 2;
-                $levelTwo[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-            } elseif (isset($scorePer) && $scorePer >= 80 && $scorePer < 90) {
-                $level = 3;
-                $levelThree[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-            } elseif (isset($scorePer) && $scorePer >= 90) {
-                $level = 4;
-                $levelFour[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-            }
+            $summary->add($aRow['AUDIT_SCORE_PERCENTAGE']);
         }
         $output['totalDataPoints'] = count($rResult);
         $output['oldestDate'] = $minDate;
         $output['newestDate'] = $maxDate;
-        $output['level0'] = count($levelZero);
-        $output['level1'] = count($levelOne);
-        $output['level2'] = count($levelTwo);
-        $output['level3'] = count($levelThree);
-        $output['level4'] = count($levelFour);
+        foreach ($summary->levels as $level => $count) {
+            $output['level' . $level] = $count;
+        }
+        $output['noScore'] = $summary->noScore;
         $result[] = $output;
         return $result;
     }
@@ -994,11 +971,7 @@ class SpiFormVer6Table
         self::addScoreLevel($params, $where);
         $rResult = $this->db->fetchAllAssociative(
             'SELECT ? AS newestDate, ? AS oldestDate, COUNT(*) AS totalDataPoints,'
-            . ' SUM(IF(FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) < 40, 1,0)) AS level0,'
-            . ' SUM(IF(FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) >= 40 and FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) < 60, 1,0)) AS level1,'
-            . ' SUM(IF(FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) >= 60 and FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) < 80, 1,0)) AS level2,'
-            . ' SUM(IF(FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) >= 80 and FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) < 90, 1,0)) AS level3,'
-            . ' SUM(IF(FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) >= 90, 1,0)) AS level4' . $mappingColumns . $filterColumns
+            . ' ' . AuditScore::counts('AUDIT_SCORE_PERCENTAGE') . $mappingColumns . $filterColumns
             . ' FROM spi_form_v_6 AS spiv6' . $mappingJoin . $filterJoin . ' WHERE ' . implode(' AND ', $where),
             $values
         );
@@ -1018,11 +991,7 @@ class SpiFormVer6Table
         [$mappingColumns, $mappingJoin] = self::addInlineMapping($loginContainer, $where, $values);
         $rResult = $this->db->fetchAllAssociative(
             'SELECT ? AS newestDate, ? AS oldestDate, COUNT(*) AS totalDataPoints,'
-            . ' SUM(IF(FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) < 40, 1,0)) AS level0,'
-            . ' SUM(IF(FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) >= 40 and FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) < 60, 1,0)) AS level1,'
-            . ' SUM(IF(FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) >= 60 and FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) < 80, 1,0)) AS level2,'
-            . ' SUM(IF(FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) >= 80 and FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) < 90, 1,0)) AS level3,'
-            . ' SUM(IF(FLOOR(AUDIT_SCORE_PERCENTAGE + 0.5) >= 90, 1,0)) AS level4' . $mappingColumns
+            . ' ' . AuditScore::counts('AUDIT_SCORE_PERCENTAGE') . $mappingColumns
             . ' FROM spi_form_v_6 AS spiv6' . $mappingJoin . ' WHERE ' . implode(' AND ', $where),
             $values
         );
@@ -1325,21 +1294,13 @@ class SpiFormVer6Table
         }
     }
 
-    /** The scoreLevel filter: levels 0 to 4 of the rounded score (AuditScore). */
+    /** The scoreLevel filter (AuditScore::filter()). */
     private static function addScoreLevel($params, array &$where): void
     {
         if (!isset($params['scoreLevel']) || $params['scoreLevel'] == '') {
             return;
         }
-        $score = AuditScore::sql('spiv6.AUDIT_SCORE_PERCENTAGE');
-        $band = match (true) {
-            $params['scoreLevel'] == 0 => "$score < 40",
-            $params['scoreLevel'] == 1 => "$score >= 40 AND $score < 60",
-            $params['scoreLevel'] == 2 => "$score >= 60 AND $score < 80",
-            $params['scoreLevel'] == 3 => "$score >= 80 AND $score < 90",
-            $params['scoreLevel'] == 4 => "$score >= 90",
-            default => null,
-        };
+        $band = AuditScore::filter('spiv6.AUDIT_SCORE_PERCENTAGE', $params['scoreLevel']);
         if ($band !== null) {
             $where[] = $band;
         }
@@ -1466,9 +1427,10 @@ class SpiFormVer6Table
     /**
      * The query of the S0 and D0 view-data lists, which differ only in the
      * averages the apspi source shows. Returns the page's rows, the filtered
-     * count and the total.
+     * count, the total, and the score figures of every filtered audit. The
+     * figures are empty for a source without scores.
      *
-     * @return array{0: list<array<string, mixed>>, 1: int, 2: int}
+     * @return array{0: list<array<string, mixed>>, 1: int, 2: int, 3: array<string, mixed>}
      */
     private function sectionViewData($parameters, array $aColumns, array $orderColumns, string $averages): array
     {
@@ -1521,6 +1483,10 @@ class SpiFormVer6Table
             $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values),
             DataTables::count($this->db, $countSql, $values),
             DataTables::count($this->db, $countTotal, $tValues),
+            in_array($parameters['source'], ['ad', 'apspi'], true) ? [] : ScoreSummary::fromRow($this->db->fetchAssociative(
+                'SELECT ' . AuditScore::summary('t.AUDIT_SCORE_PERCENTAGE') . ' FROM (' . $countSql . ') AS t',
+                $values
+            ) ?: [])->figures(),
         ];
     }
 
@@ -1590,7 +1556,7 @@ class SpiFormVer6Table
             $sql .= ' ORDER BY ' . $order;
         }
         // The export reruns this query without the page.
-        $queryContainer->exportAllDataQueryV6 = ['sql' => $sql, 'values' => $values];
+        $queryContainer->exportAllDataQueryV6 = ['sql' => $sql, 'values' => $values, 'scoreLevel' => $parameters['scoreLevel'] ?? ''];
 
         $rResult = $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values);
         $iFilteredTotal = DataTables::count($this->db, $countSql, $values);
@@ -1613,32 +1579,18 @@ class SpiFormVer6Table
 
         $deleteAction = (bool) $acl->isAllowed($role, 'Application\Controller\SpiV6Controller', 'delete');
 
-        $auditScore = 0;
-        $levelZero = [];
-        $levelOne = [];
-        $levelTwo = [];
-        $levelThree = [];
-        $levelFour = [];
+        // The figures under the table cover every filtered audit, not only the page.
+        $summary = ScoreSummary::fromRow($this->db->fetchAssociative(
+            'SELECT ' . AuditScore::summary('spiv6.AUDIT_SCORE_PERCENTAGE') . $from . ' WHERE ' . implode(' AND ', $where),
+            $values
+        ) ?: []);
         foreach ($rResult as $aRow) {
             $row = [];
             $approve = '';
             $downloadPdf = "";
             $edit = "";
             $remove = "";
-            $aRow['AUDIT_SCORE_PERCENTAGE'] = (float) ($aRow['AUDIT_SCORE_PERCENTAGE'] ?? 0);
-            $scorePer = round((float) $aRow['AUDIT_SCORE_PERCENTAGE']);
-            $auditScore += (float) $aRow['AUDIT_SCORE_PERCENTAGE'];
-            if (isset($scorePer) && $scorePer < 40) {
-                $levelZero[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-            } elseif (isset($scorePer) && $scorePer >= 40 && $scorePer < 60) {
-                $levelOne[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-            } elseif (isset($scorePer) && $scorePer >= 60 && $scorePer < 80) {
-                $levelTwo[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-            } elseif (isset($scorePer) && $scorePer >= 80 && $scorePer < 90) {
-                $levelThree[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-            } elseif (isset($scorePer) && $scorePer >= 90) {
-                $levelFour[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-            }
+            $score = AuditScore::shown($aRow['AUDIT_SCORE_PERCENTAGE']);
             $row['DT_RowId'] = $aRow['id'];
             $level = isset($aRow['level_other']) && $aRow['level_other'] != "" ? " - " . $aRow['level_other'] : '';
             // The page has no column for the level. The PDF of the list does.
@@ -1676,7 +1628,7 @@ class SpiFormVer6Table
             //$row[] = (isset($aRow['testingpointname']) && $aRow['testingpointname'] != "" ? $aRow['testingpointname'] : $aRow['testingpointtype']);
             $row[] = CommonService::escapeHtml($aRow['testingpointtype']);
             $row[] = CommonService::escapeHtml($aRow['affiliation']);
-            $row[] = round((float) ($aRow['AUDIT_SCORE_PERCENTAGE'] ?? 0), 2);
+            $row[] = AuditScore::shown($aRow['AUDIT_SCORE_PERCENTAGE']);
             $row[] = CommonService::escapeHtml(ucwords((string) $aRow['status']));
             //$print = '<a href="/spi-v3/print/' . $aRow['id'] . '" target="_blank" style="white-space:nowrap;"><i class="fa fa-print"></i> Print</a>';
             if ($aRow['status'] == 'pending' && $approveStatusAction) {
@@ -1715,7 +1667,7 @@ class SpiFormVer6Table
             if (trim($aRow['performrtritesting']) == 'Yes') {
                 $t += (float) $aRow['RTRI_SCORE'];
             }
-            $row[] = $t . "(" . round((float) ($aRow['AUDIT_SCORE_PERCENTAGE']), 2) . ")";
+            $row[] = $t . ($score === null ? '' : "($score)");
             $output['aaData'][] = $row;
         }
         //get earliest date
@@ -1741,12 +1693,7 @@ class SpiFormVer6Table
               WHERE spiv6.status != "deleted" AND ' . self::UNLINKED_AUDIT
         );
 
-        $output['avgAuditScore'] = (count($rResult) > 0) ? round($auditScore / count($rResult), 2) : 0;
-        $output['levelZeroCount'] = count($levelZero);
-        $output['levelOneCount'] = count($levelOne);
-        $output['levelTwoCount'] = count($levelTwo);
-        $output['levelThreeCount'] = count($levelThree);
-        $output['levelFourCount'] = count($levelFour);
+        $output = [...$output, ...$summary->figures()];
         $output['eDate'] = $eResult['assesmentofaudit'] ?? null;
         $output['duplicate'] = count($dpResult);
         $output['unassigned'] = (int) ($ulResult['c'] ?? 0);
@@ -2180,7 +2127,7 @@ class SpiFormVer6Table
             $row[] = CommonService::escapeHtml($aRow['EQA_SCORE']);
             $row[] = CommonService::escapeHtml($aRow['RTRI_SCORE']);
             $row[] = CommonService::escapeHtml($aRow['FINAL_AUDIT_SCORE']);
-            $row[] = round((float) ($aRow['AUDIT_SCORE_PERCENTAGE']), 2);
+            $row[] = AuditScore::shown($aRow['AUDIT_SCORE_PERCENTAGE']);
             $output['aaData'][] = $row;
         }
         return $output;
@@ -2612,15 +2559,11 @@ class SpiFormVer6Table
         /*
          * The figures above the table cover every filtered audit, not only
          * the page, so they come from their own query over the filtered set.
-         * The score column is text: "+ 0" reads it as PHP's (float) did.
          */
         $isScored = in_array($parameters['source'], ['hv', 'la', 'apall', 'apl180', 'ap'], true);
         $summaryColumns = 'COUNT(*) AS filtered';
         if ($isScored) {
-            $score = 'COALESCE(t.AUDIT_SCORE_PERCENTAGE + 0, 0)';
-            $percent = AuditScore::sql($score);
-            $summaryColumns .= ", SUM($score) AS scoreTotal, SUM($percent < 40) AS levelZero, SUM($percent >= 40 AND $percent < 60) AS levelOne,"
-                . " SUM($percent >= 60 AND $percent < 80) AS levelTwo, SUM($percent >= 80 AND $percent < 90) AS levelThree, SUM($percent >= 90) AS levelFour";
+            $summaryColumns .= ', ' . AuditScore::summary('t.AUDIT_SCORE_PERCENTAGE');
         }
         $summary = $this->db->fetchAssociative('SELECT ' . $summaryColumns . ' FROM (' . $filtered . ') AS t', $values);
         $iFilteredTotal = (int) $summary['filtered'];
@@ -2629,7 +2572,7 @@ class SpiFormVer6Table
         $order = DataTables::order($orderColumns, $parameters);
         $sql = $filtered . ' ORDER BY ' . ($order !== '' ? $order . ', ' : '') . $defaultOrder;
         // The export reruns this query without the page.
-        $queryContainer->exportViewDataV6Query = ['sql' => $sql, 'values' => $values];
+        $queryContainer->exportViewDataV6Query = ['sql' => $sql, 'values' => $values, 'scoreLevel' => $parameters['scoreLevel'] ?? ''];
         $rResult = $this->db->fetchAllAssociative($sql . DataTables::limit($parameters), $values);
 
         $output = array(
@@ -2644,18 +2587,7 @@ class SpiFormVer6Table
             $level = null;
 
             if ($isScored) {
-                $scorePer = AuditScore::percent($aRow['AUDIT_SCORE_PERCENTAGE']);
-                if ($scorePer < 40) {
-                    $level = 0;
-                } elseif ($scorePer < 60) {
-                    $level = 1;
-                } elseif ($scorePer < 80) {
-                    $level = 2;
-                } elseif ($scorePer < 90) {
-                    $level = 3;
-                } else {
-                    $level = 4;
-                }
+                $level = AuditScore::level($aRow['AUDIT_SCORE_PERCENTAGE']) ?? $this->translate('No score');
             }
 
             if ($parameters['source'] == 'hv') {
@@ -2669,7 +2601,7 @@ class SpiFormVer6Table
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
                 $row[] = CommonService::escapeHtml(ucwords((string) $aRow['facilityname']));
                 $row[] = CommonService::escapeHtml(isset($aRow['testingpointname']) && $aRow['testingpointname'] != "" ? $aRow['testingpointname'] : $aRow['testingpointtype']);
-                $row[] = round((float) ($aRow['AUDIT_SCORE_PERCENTAGE'] ?? 0), 2);
+                $row[] = AuditScore::shown($aRow['AUDIT_SCORE_PERCENTAGE']);
                 $row[] = CommonService::escapeHtml($aRow['client_tested_HIV_PM'] ?? 0);
             } elseif ($parameters['source'] == 'ad') {
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
@@ -2684,7 +2616,7 @@ class SpiFormVer6Table
                 $row[] = CommonService::escapeHtml(ucwords((string) $aRow['level']));
                 $row[] = CommonService::escapeHtml(ucwords((string) $aRow['affiliation']));
                 $row[] = $level; //level
-                $row[] = round((float) ($aRow['AUDIT_SCORE_PERCENTAGE'] ?? 0), 2);
+                $row[] = AuditScore::shown($aRow['AUDIT_SCORE_PERCENTAGE']);
             } elseif ($parameters['source'] == 'apspi') {
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
                 $row[] = round((float) ($aRow['PERSONAL_SCORE']), 2);
@@ -2699,12 +2631,7 @@ class SpiFormVer6Table
             $output['aaData'][] = $row;
         }
 
-        $output['avgAuditScore'] = ($iFilteredTotal > 0) ? round((float) ($summary['scoreTotal'] ?? 0) / $iFilteredTotal, 2) : 0;
-        $output['levelZeroCount'] = (int) ($summary['levelZero'] ?? 0);
-        $output['levelOneCount'] = (int) ($summary['levelOne'] ?? 0);
-        $output['levelTwoCount'] = (int) ($summary['levelTwo'] ?? 0);
-        $output['levelThreeCount'] = (int) ($summary['levelThree'] ?? 0);
-        $output['levelFourCount'] = (int) ($summary['levelFour'] ?? 0);
+        $output = [...$output, ...ScoreSummary::fromRow($summary)->figures()];
 
         return $output;
     }
@@ -2735,7 +2662,7 @@ class SpiFormVer6Table
             $orderColumns = array('assesmentofaudit', 'S0_Q_1_SURVEILLANCE_STUDY_PROTOCOL_ELIGIBILITY', 'S0_Q_2_COUNSELORS_FOLLOWING_PROTOCOL', 'S0_Q_3_TESTS_RECORDED_RECENCY', 'S0_Q_4_PROCESS_DOCUMENTED', 'S0_Q_5_RESULTS_RETURNED_IN_TWO_WEEKS', 'S0_Q_6_PROTOCOL_VIOLATION_DOCUMENTED', 'S0_Q_7_DOCUMENTING_PROTOCOL_ERRORS');
         }
 
-        [$rResult, $iFilteredTotal, $iTotal] = $this->sectionViewData($parameters, $aColumns, $orderColumns, self::averages(['S0_Q_1_SURVEILLANCE_STUDY_PROTOCOL_ELIGIBILITY', 'S0_Q_2_COUNSELORS_FOLLOWING_PROTOCOL', 'S0_Q_3_TESTS_RECORDED_RECENCY', 'S0_Q_4_PROCESS_DOCUMENTED', 'S0_Q_5_RESULTS_RETURNED_IN_TWO_WEEKS', 'S0_Q_6_PROTOCOL_VIOLATION_DOCUMENTED', 'S0_Q_7_DOCUMENTING_PROTOCOL_ERRORS']));
+        [$rResult, $iFilteredTotal, $iTotal, $scoreFigures] = $this->sectionViewData($parameters, $aColumns, $orderColumns, self::averages(['S0_Q_1_SURVEILLANCE_STUDY_PROTOCOL_ELIGIBILITY', 'S0_Q_2_COUNSELORS_FOLLOWING_PROTOCOL', 'S0_Q_3_TESTS_RECORDED_RECENCY', 'S0_Q_4_PROCESS_DOCUMENTED', 'S0_Q_5_RESULTS_RETURNED_IN_TWO_WEEKS', 'S0_Q_6_PROTOCOL_VIOLATION_DOCUMENTED', 'S0_Q_7_DOCUMENTING_PROTOCOL_ERRORS']));
         $output = array(
             "sEcho" => (int) $parameters['sEcho'],
             "iTotalRecords" => $iTotal,
@@ -2757,34 +2684,11 @@ class SpiFormVer6Table
         //$testScore = 0;
         //$postTestScore = 0;
         //$eqaScore = 0;
-        $auditScore = 0;
-        $levelZero = [];
-        $levelOne = [];
-        $levelTwo = [];
-        $levelThree = [];
-        $levelFour = [];
         foreach ($rResult as $aRow) {
             $row = [];
             $level = null;
             if ($parameters['source'] == 'hv' || $parameters['source'] == 'la' || $parameters['source'] == 'apall' || $parameters['source'] == 'apl180' || $parameters['source'] == 'ap') {
-                $auditScore += (float) $aRow['AUDIT_SCORE_PERCENTAGE'];
-                $percent = AuditScore::percent($aRow['AUDIT_SCORE_PERCENTAGE']);
-                if (isset($aRow['AUDIT_SCORE_PERCENTAGE']) && $percent < 40) {
-                    $level = 0;
-                    $levelZero[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-                } elseif (isset($aRow['AUDIT_SCORE_PERCENTAGE']) && $percent >= 40 && $percent < 60) {
-                    $level = 1;
-                    $levelOne[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-                } elseif (isset($aRow['AUDIT_SCORE_PERCENTAGE']) && $percent >= 60 && $percent < 80) {
-                    $level = 2;
-                    $levelTwo[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-                } elseif (isset($aRow['AUDIT_SCORE_PERCENTAGE']) && $percent >= 80 && $percent < 90) {
-                    $level = 3;
-                    $levelThree[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-                } elseif (isset($aRow['AUDIT_SCORE_PERCENTAGE']) && $percent >= 90) {
-                    $level = 4;
-                    $levelFour[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-                }
+                $level = AuditScore::level($aRow['AUDIT_SCORE_PERCENTAGE']) ?? $this->translate('No score');
             }
             if ($parameters['source'] == 'hv') {
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
@@ -2797,7 +2701,7 @@ class SpiFormVer6Table
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
                 $row[] = CommonService::escapeHtml(ucwords((string) $aRow['facilityname']));
                 $row[] = CommonService::escapeHtml(isset($aRow['testingpointname']) && $aRow['testingpointname'] != "" ? $aRow['testingpointname'] : $aRow['testingpointtype']);
-                $row[] = round((float) ($aRow['AUDIT_SCORE_PERCENTAGE']), 2);
+                $row[] = AuditScore::shown($aRow['AUDIT_SCORE_PERCENTAGE']);
                 $row[] = CommonService::escapeHtml($aRow['client_tested_HIV_PM'] ?? 0);
             } elseif ($parameters['source'] == 'ad') {
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
@@ -2812,7 +2716,7 @@ class SpiFormVer6Table
                 $row[] = CommonService::escapeHtml(ucwords((string) $aRow['level']));
                 $row[] = CommonService::escapeHtml(ucwords((string) $aRow['affiliation']));
                 $row[] = $level;
-                $row[] = round((float) ($aRow['AUDIT_SCORE_PERCENTAGE']), 2);
+                $row[] = AuditScore::shown($aRow['AUDIT_SCORE_PERCENTAGE']);
             } elseif ($parameters['source'] == 'apspi') {
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
                 $row[] = CommonService::escapeHtml($aRow['S0_Q_1_SURVEILLANCE_STUDY_PROTOCOL_ELIGIBILITY']);
@@ -2839,13 +2743,7 @@ class SpiFormVer6Table
             }
             $output['aaData'][] = $row;
         }
-        //  $output['avgAuditScore'] = (count($rResult) > 0) ? round($auditScore/count($rResult),2) : 0;
-        //  $output['levelZeroCount'] = count($levelZero);
-        //  $output['levelOneCount'] = count($levelOne);
-        //  $output['levelTwoCount'] = count($levelTwo);
-        //  $output['levelThreeCount'] = count($levelThree);
-        //  $output['levelFourCount'] = count($levelFour);
-        return $output;
+        return [...$output, ...$scoreFigures];
     }
 
     public function fetchViewDataD0Details($parameters)
@@ -2874,7 +2772,7 @@ class SpiFormVer6Table
             $orderColumns = array('assesmentofaudit', 'D0_S_1_DIAGNOSED_HIV_ABOVE_15', 'D0_S_2_CANDIDATE_SCREENED_FOR_PARTICIPATION', 'D0_S_3_ELIGIBLE_DURING_REVIEW_PERIOD', 'D0_S_4_ELIGIBLE_AND_DECLINED_REVIEW_PERIOD', 'D0_S_5_DOCUMENTED_AND_REFUSED', 'D0_S_6_PARTICIAPANTS_ENROLLED_IN_RTRI', 'D0_S_7_PARTICIAPANTS_INCORRECTLY_ENROLLED_IN_RTRI', 'D0_S_8_PARTICIAPANTS_CORRECTLY_ENROLLED_IN_RTRI');
         }
 
-        [$rResult, $iFilteredTotal, $iTotal] = $this->sectionViewData($parameters, $aColumns, $orderColumns, self::averages(['D0_S_1_DIAGNOSED_HIV_ABOVE_15', 'D0_S_2_CANDIDATE_SCREENED_FOR_PARTICIPATION', 'D0_S_3_ELIGIBLE_DURING_REVIEW_PERIOD', 'D0_S_4_ELIGIBLE_AND_DECLINED_REVIEW_PERIOD', 'D0_S_5_DOCUMENTED_AND_REFUSED', 'D0_S_6_PARTICIAPANTS_ENROLLED_IN_RTRI', 'D0_S_7_PARTICIAPANTS_INCORRECTLY_ENROLLED_IN_RTRI', 'D0_S_8_PARTICIAPANTS_CORRECTLY_ENROLLED_IN_RTRI']));
+        [$rResult, $iFilteredTotal, $iTotal, $scoreFigures] = $this->sectionViewData($parameters, $aColumns, $orderColumns, self::averages(['D0_S_1_DIAGNOSED_HIV_ABOVE_15', 'D0_S_2_CANDIDATE_SCREENED_FOR_PARTICIPATION', 'D0_S_3_ELIGIBLE_DURING_REVIEW_PERIOD', 'D0_S_4_ELIGIBLE_AND_DECLINED_REVIEW_PERIOD', 'D0_S_5_DOCUMENTED_AND_REFUSED', 'D0_S_6_PARTICIAPANTS_ENROLLED_IN_RTRI', 'D0_S_7_PARTICIAPANTS_INCORRECTLY_ENROLLED_IN_RTRI', 'D0_S_8_PARTICIAPANTS_CORRECTLY_ENROLLED_IN_RTRI']));
         $output = array(
             "sEcho" => (int) $parameters['sEcho'],
             "iTotalRecords" => $iTotal,
@@ -2896,34 +2794,11 @@ class SpiFormVer6Table
         //$testScore = 0;
         //$postTestScore = 0;
         //$eqaScore = 0;
-        $auditScore = 0;
-        $levelZero = [];
-        $levelOne = [];
-        $levelTwo = [];
-        $levelThree = [];
-        $levelFour = [];
         foreach ($rResult as $aRow) {
             $row = [];
             $level = null;
             if ($parameters['source'] == 'hv' || $parameters['source'] == 'la' || $parameters['source'] == 'apall' || $parameters['source'] == 'apl180' || $parameters['source'] == 'ap') {
-                $auditScore += (float) $aRow['AUDIT_SCORE_PERCENTAGE'];
-                $percent = AuditScore::percent($aRow['AUDIT_SCORE_PERCENTAGE']);
-                if (isset($aRow['AUDIT_SCORE_PERCENTAGE']) && $percent < 40) {
-                    $level = 0;
-                    $levelZero[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-                } elseif (isset($aRow['AUDIT_SCORE_PERCENTAGE']) && $percent >= 40 && $percent < 60) {
-                    $level = 1;
-                    $levelOne[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-                } elseif (isset($aRow['AUDIT_SCORE_PERCENTAGE']) && $percent >= 60 && $percent < 80) {
-                    $level = 2;
-                    $levelTwo[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-                } elseif (isset($aRow['AUDIT_SCORE_PERCENTAGE']) && $percent >= 80 && $percent < 90) {
-                    $level = 3;
-                    $levelThree[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-                } elseif (isset($aRow['AUDIT_SCORE_PERCENTAGE']) && $percent >= 90) {
-                    $level = 4;
-                    $levelFour[] = $aRow['AUDIT_SCORE_PERCENTAGE'];
-                }
+                $level = AuditScore::level($aRow['AUDIT_SCORE_PERCENTAGE']) ?? $this->translate('No score');
             }
             if ($parameters['source'] == 'hv') {
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
@@ -2936,7 +2811,7 @@ class SpiFormVer6Table
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
                 $row[] = CommonService::escapeHtml(ucwords((string) $aRow['facilityname']));
                 $row[] = CommonService::escapeHtml(isset($aRow['testingpointname']) && $aRow['testingpointname'] != "" ? $aRow['testingpointname'] : $aRow['testingpointtype']);
-                $row[] = round((float) ($aRow['AUDIT_SCORE_PERCENTAGE']), 2);
+                $row[] = AuditScore::shown($aRow['AUDIT_SCORE_PERCENTAGE']);
                 $row[] = CommonService::escapeHtml($aRow['client_tested_HIV_PM'] ?? 0);
             } elseif ($parameters['source'] == 'ad') {
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
@@ -2951,7 +2826,7 @@ class SpiFormVer6Table
                 $row[] = CommonService::escapeHtml(ucwords((string) $aRow['level']));
                 $row[] = CommonService::escapeHtml(ucwords((string) $aRow['affiliation']));
                 $row[] = $level;
-                $row[] = round((float) ($aRow['AUDIT_SCORE_PERCENTAGE']), 2);
+                $row[] = AuditScore::shown($aRow['AUDIT_SCORE_PERCENTAGE']);
             } elseif ($parameters['source'] == 'apspi') {
                 $row[] = CommonService::humanReadableDateFormat($aRow['assesmentofaudit']);
                 $row[] = CommonService::escapeHtml($aRow['D0_S_1_DIAGNOSED_HIV_ABOVE_15']);
@@ -2979,13 +2854,7 @@ class SpiFormVer6Table
             }
             $output['aaData'][] = $row;
         }
-        //  $output['avgAuditScore'] = (count($rResult) > 0) ? round($auditScore/count($rResult),2) : 0;
-        //  $output['levelZeroCount'] = count($levelZero);
-        //  $output['levelOneCount'] = count($levelOne);
-        //  $output['levelTwoCount'] = count($levelTwo);
-        //  $output['levelThreeCount'] = count($levelThree);
-        //  $output['levelFourCount'] = count($levelFour);
-        return $output;
+        return [...$output, ...$scoreFigures];
     }
 
     public function fetchAllTestingPointTypeV6()
@@ -3036,10 +2905,22 @@ class SpiFormVer6Table
         );
     }
 
+    /** The provinces of the audits that the user may see, one row each. */
     public function fetchSpiV6FormUniqueLevelNames()
     {
+        $loginContainer = new Container('credo');
+        $where = ["f.province NOT LIKE '' AND f.province IS NOT NULL"];
+        $values = [];
+        self::addTokenRule($loginContainer, $where, $values);
+        [, $mappingJoin] = self::addInlineMapping($loginContainer, $where, $values, 'fm');
+        // The column holds the id of the division. Compared as text, because an
+        // older facility can hold a name in it.
         return $this->db->fetchAllAssociative(
-            'SELECT spiv6.facilityname AS facilityname, f.* FROM spi_form_v_6 AS spiv6 INNER JOIN spi_rt_3_facilities AS f ON f.id = spiv6.facility'
+            'SELECT f.province AS province, MIN(COALESCE(g.geo_name, f.province)) AS provinceName'
+            . ' FROM spi_form_v_6 AS spiv6 INNER JOIN spi_rt_3_facilities AS f ON f.id = spiv6.facility' . $mappingJoin
+            . ' LEFT JOIN geographical_divisions AS g ON CAST(g.geo_id AS CHAR) = f.province'
+            . ' WHERE ' . implode(' AND ', $where) . ' GROUP BY f.province ORDER BY provinceName ASC',
+            $values
         );
     }
 

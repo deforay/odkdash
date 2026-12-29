@@ -69,7 +69,7 @@
 											<?php
 											foreach ($levelNamesResult as $levelName) {
 											?>
-												<option value="<?php echo $this->escapeHtml($levelName['province']); ?>"><?php echo $this->escapeHtml(ucwords($levelName['province'])); ?></option>
+												<option value="<?php echo $this->escapeHtml($levelName['province']); ?>"><?php echo $this->escapeHtml(ucwords((string) $levelName['provinceName'])); ?></option>
 											<?php
 											}
 											?>
@@ -81,7 +81,7 @@
 											<?php
 											foreach ($levelNamesResult as $levelName) {
 											?>
-												<option value="<?php echo $this->escapeHtml($levelName['province']); ?>"><?php echo $this->escapeHtml(ucwords($levelName['province'])); ?></option>
+												<option value="<?php echo $this->escapeHtml($levelName['province']); ?>"><?php echo $this->escapeHtml(ucwords((string) $levelName['provinceName'])); ?></option>
 											<?php
 											}
 											?>
@@ -98,6 +98,7 @@
 											<option value="2">2</option>
 											<option value="3">3</option>
 											<option value="4">4</option>
+											<option value="none"><?= $this->translate('No score'); ?></option>
 										</select>
 									</div>
 									<label for="testPoint" class="col-sm-2 control-label"><?= $this->translate('Type of Testing Point'); ?></label>

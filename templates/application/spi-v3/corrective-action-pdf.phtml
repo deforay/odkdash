@@ -9,8 +9,7 @@
 use App\Pdf\SpiAudit;
 
 $audit = new SpiAudit($formData, $configData['language'], 3);
-$score = $audit->score('AUDIT_SCORE_PERCANTAGE');
-$level = SpiAudit::level($score);
+$levelNames = array_map(fn(int $level): string => $this->translate("Level $level"), range(0, 4));
 ?>
 <h2 style="margin-top: 0;"><?= $this->translate("Part D. Auditor's Summation Report for SPI-RT Audit") ?></h2>
 <table class="grid" style="page-break-inside: avoid;">
@@ -27,8 +26,7 @@ $level = SpiAudit::level($score);
         <td style="width: 38%;">
             <?= $this->translate("Total points scored (exclude N/A)") . ' = ' . $audit->value('FINAL_AUDIT_SCORE') ?><br>
             <?= $this->translate("Total score expected") . ' = ' . $audit->value('MAX_AUDIT_SCORE') ?><br>
-            <?= $this->translate("% Score") . ' = ' . round($score, 2) ?>%
-            &nbsp;<span style="<?= SpiAudit::levelStyle($level) ?>">&nbsp; <?= $this->translate("Level $level") ?> &nbsp;</span>
+            <?= $audit->result('AUDIT_SCORE_PERCANTAGE', $this->translate("% Score"), $levelNames, $this->translate("No score")) ?>
         </td>
     </tr>
 </table>
