@@ -4,7 +4,7 @@
  * The form sends #token, the tokens as one text with commas. A user without a
  * token sees every audit, so text that is pasted or typed but not yet added
  * must not be lost: it becomes a token when the list closes, which a click on
- * Submit does.
+ * Submit does. Escape cancels the text.
  */
 (function ($) {
   'use strict';
@@ -44,6 +44,11 @@
     // A row the user picks replaces the letters typed to find it. Letters typed
     // after that are a new token. Mentat stops this event, so listen before it.
     box[0].addEventListener('input', function () { picked = false; }, true);
+    box[0].addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        box.find('.select2-search__field').val('');
+      }
+    }, true);
     list.on('select2:open', function () { picked = false; });
     list.on('select2:selecting', function () { picked = true; });
     list.on('select2:closing', function () {
