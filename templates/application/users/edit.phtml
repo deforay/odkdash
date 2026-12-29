@@ -369,7 +369,6 @@ sort($tokens);
 		$.post("<?php echo $this->url('common', ['action' => 'generate-password']); ?>", {
 		},
 			function (data) {
-				console.log(data);
 				$("#password").val(data);
 				$("#confirmPassword").val(data);
 				var cpy = copyToClipboard(document.getElementById("confirmPassword"));
