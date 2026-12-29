@@ -3012,6 +3012,7 @@ class SpiFormVer6Table
     {
         $loginContainer = new Container('credo');
         $where[] = 'spiv6.' . $column . ' IS NOT NULL';
+        $where[] = "spiv6.status != 'deleted'";
         self::addTokenRule($loginContainer, $where, $values);
         [, $joins] = self::addLocationScope([], $loginContainer, $where, $values);
         return $this->db->fetchAllAssociative(
