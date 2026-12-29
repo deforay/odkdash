@@ -1,6 +1,5 @@
 <?php
 
-namespace App\Db;
 namespace Application\Model;
 
 use Doctrine\DBAL\Connection;
@@ -24,7 +23,7 @@ class SpiFormVer6Table
 {
     private const string TABLE = 'spi_form_v_6';
 
-    private \Doctrine\DBAL\Connection $db;
+    private readonly \Doctrine\DBAL\Connection $db;
 
     /** $translator is optional: only the lists render text, and they get the container's. */
     public function __construct(Connection $db, private readonly ?Translator $translator = null)
