@@ -1037,7 +1037,6 @@ msgstr "Poste de santé"
 #: ../view/application/spi-v6/view-data-section-zero-v6.phtml:86
 #: ../view/application/spi-v6/view-data-v6.phtml:82
 #: ../view/application/spi-v6/view-data-v6.phtml:93
-#, fuzzy
 msgid "Other"
 msgstr "Autre"
 
@@ -1184,7 +1183,6 @@ msgstr "Type de point de contrôle"
 #: ../view/application/spi-v6/view-data-section-zero-v6.phtml:151
 #: ../view/application/spi-v6/view-data-v6.phtml:173
 #: ../view/application/user-login-history/index.phtml:46
-#, fuzzy
 msgid "Search"
 msgstr "Rechercher"
 
@@ -1375,7 +1373,6 @@ msgstr "PDF"
 #: ../view/application/spi-v3/print.phtml:5170
 #: ../view/application/spi-v3/testing-volume-datewise.phtml:38
 #: ../view/application/spi-v6/print.phtml:5168
-#, fuzzy
 msgid "Date"
 msgstr "Date"
 
@@ -1774,7 +1771,6 @@ msgstr "Détails de l'audit SPI-RT 3.0"
 #: ../view/application/spi-v6/view-data-v6.phtml:204
 #: ../view/application/spi-v6/view-data-v6.phtml:217
 #: ../view/application/spi-v6/view-data-v6.phtml:238
-#, fuzzy
 msgid "Facility Name"
 msgstr "Nom de la structure"
 
@@ -3008,7 +3004,6 @@ msgstr "Description des résultats"
 #: ../view/application/email/download-pdf.phtml:1573
 #: ../view/application/spi-v3/edit.phtml:1504
 #: ../view/application/spi-v6/corrective-action-pdf.phtml:242
-#, fuzzy
 msgid "Level 0"
 msgstr "Niveau 0"
 
@@ -7110,6 +7105,10 @@ msgstr "Établissement non attribué"
 
 msgid "Not linked to a facility, so location filters cannot see it. Edit the audit to assign one."
 msgstr "Non lié à un établissement, les filtres de lieu ne le voient donc pas. Modifiez l'audit pour en attribuer un."
+
+#: templates/application/spi-v3/validate-spiv3-data.phtml
+msgid "Please choose token"
+msgstr "Veuillez choisir un jeton"
 
 #: templates/partials/mentat.phtml
 msgid "No results found"

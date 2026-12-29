@@ -6899,6 +6899,10 @@ msgstr "Instalação não atribuída"
 msgid "Not linked to a facility, so location filters cannot see it. Edit the audit to assign one."
 msgstr "Não está vinculada a uma instalação, por isso os filtros de local não a veem. Edite a auditoria para atribuir uma."
 
+#: templates/application/spi-v3/validate-spiv3-data.phtml
+msgid "Please choose token"
+msgstr "Escolha um token"
+
 #: templates/partials/mentat.phtml
 msgid "No results found"
 msgstr "Nenhum resultado encontrado"

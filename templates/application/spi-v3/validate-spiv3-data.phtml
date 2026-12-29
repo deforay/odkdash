@@ -43,7 +43,7 @@ $editAction = '{"sClass":"center details-control","bSortable":false},{"sClass":"
             <label><?= $this->translate('Token:'); ?></label>
           </div>
           <div class="col-sm-5">
-            <select class="form-control" name="token" id="token" title="Please choose token'); ?>">
+            <select class="form-control" name="token" id="token" title="<?= $this->translate('Please choose token'); ?>">
               <option value=""><?= $this->translate('-- Select --'); ?></option>
               <?php
               $selected = '';
