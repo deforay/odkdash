@@ -647,6 +647,14 @@ class CommonService
         return $generator->generatePassword();
     }
 
+    /** A stored value as a number for a chart. Blank or other text, or a number too large for a chart, is 0. */
+    public static function chartNumber(mixed $value): float
+    {
+        $value = trim((string) $value);
+        $number = is_numeric($value) ? (float) $value : 0.0;
+        return is_finite($number) ? $number : 0.0;
+    }
+
     /**
      * Encode data to JSON safely.
      *
