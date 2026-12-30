@@ -38,13 +38,6 @@ final class SpiV6Handler extends ActionHandler
         ]);
     }
 
-    public function printAction(ServerRequestInterface $request): ResponseInterface
-    {
-        return $this->respond->fragment('application/spi-v6/print', [
-            'formData' => $this->odkFormService->getFormData($this->routeParam($request, 'id')),
-        ]);
-    }
-
     public function exportAction(ServerRequestInterface $request): ResponseInterface
     {
         if (!$this->isPost($request)) {
