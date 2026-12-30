@@ -17,6 +17,29 @@ namespace App\Audit;
  */
 final class AuditScore
 {
+    /**
+     * The percentage to store for an audit. A form that sends no percentage
+     * still sends its points, so work it out as the checklist does: points
+     * scored divided by points expected, times 100.
+     *
+     * @return mixed The worked out percentage when the form sent none and the
+     *         points allow it. Otherwise the percentage as the form sent it.
+     */
+    public static function stored(mixed $percentage, mixed $points, mixed $maxPoints): mixed
+    {
+        if (trim((string) $percentage, ' ') !== '') {
+            return $percentage;
+        }
+        $points = trim((string) $points, ' ');
+        $maxPoints = trim((string) $maxPoints, ' ');
+        // The same pattern as migration 1.2.14.
+        $number = '/^([0-9]{1,9}[.]?[0-9]{0,20}|[.][0-9]{1,20})$/D';
+        if (!preg_match($number, $points) || !preg_match($number, $maxPoints) || (float) $maxPoints <= 0) {
+            return $percentage;
+        }
+        return 100 * (float) $points / (float) $maxPoints;
+    }
+
     /** The score rounded to a whole number, half up. A blank score is 0. */
     public static function percent(mixed $score): float
     {
