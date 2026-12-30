@@ -575,7 +575,11 @@ class SpiFormVer3Table
             $data['EQAPHOTO'] = $submissionData['EQA']['EQAPHOTO'];
             $data['FINAL_AUDIT_SCORE'] = $submissionData['FINAL_AUDIT_SCORE'];
             $data['MAX_AUDIT_SCORE'] = $submissionData['MAX_AUDIT_SCORE'];
-            $data['AUDIT_SCORE_PERCANTAGE'] = $submissionData['AUDIT_SCORE_PERCANTAGE'] ?? null;
+            $data['AUDIT_SCORE_PERCANTAGE'] = AuditScore::stored(
+                $submissionData['AUDIT_SCORE_PERCANTAGE'] ?? null,
+                $data['FINAL_AUDIT_SCORE'],
+                $data['MAX_AUDIT_SCORE']
+            );
             $data['staffaudited'] = $submissionData['staffaudited'] ?? null;
             $data['durationaudit'] = $submissionData['durationaudit'] ?? null;
             $data['personincharge'] = $submissionData['personincharge'] ?? null;

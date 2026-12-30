@@ -342,7 +342,11 @@ class SpiFormVer6Table
             $data['AuditRequiredScore'] = $submissionData['AuditRequiredScore'];
             $data['FINAL_AUDIT_SCORE'] = $submissionData['FINAL_AUDIT_SCORE'];
             $data['MAX_AUDIT_SCORE'] = $submissionData['MAX_AUDIT_SCORE'];
-            $data['AUDIT_SCORE_PERCENTAGE'] = $submissionData['AUDIT_SCORE_PERCENTAGE'] ?? $submissionData['AUDIT_SCORE_PERCANTAGE'] ?? null;
+            $data['AUDIT_SCORE_PERCENTAGE'] = AuditScore::stored(
+                $submissionData['AUDIT_SCORE_PERCENTAGE'] ?? $submissionData['AUDIT_SCORE_PERCANTAGE'] ?? null,
+                $data['FINAL_AUDIT_SCORE'],
+                $data['MAX_AUDIT_SCORE']
+            );
             $data['AUDIT_SCORE_PERCENTAGE_ROUNDED'] = $submissionData['AUDIT_SCORE_PERCENTAGE_ROUNDED'] ?? $submissionData['AUDIT_SCORE_PERCANTAGE_ROUNDED'] ?? null;
             $data['staffaudited'] = $submissionData['preclosure_questions']['staffaudited'];
             $data['durationaudit'] = $submissionData['preclosure_questions']['durationaudit'];

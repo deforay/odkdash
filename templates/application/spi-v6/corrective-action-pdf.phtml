@@ -9,7 +9,7 @@
 use App\Pdf\SpiAudit;
 
 $audit = new SpiAudit($formData, $configData['language'], 6);
-$score = $audit->score('AUDIT_SCORE_PERCENTAGE_ROUNDED');
+$score = $audit->score('AUDIT_SCORE_PERCENTAGE');
 $level = SpiAudit::level($score);
 
 // The score and the meaning of each level.

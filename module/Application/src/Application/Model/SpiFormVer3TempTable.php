@@ -2,6 +2,7 @@
 
 namespace Application\Model;
 
+use App\Audit\AuditScore;
 use App\Db\DataTables;
 use Application\Session\Container;
 use Application\Service\CommonService;
@@ -19,6 +20,16 @@ class SpiFormVer3TempTable
     /** Stores one row of an uploaded sheet. The sheet's headers name the columns. */
     public function insert(array $data): int
     {
+        // MySQL ignores the case of a column name, so a header can have any case.
+        $headers = [];
+        foreach (array_keys($data) as $header) {
+            $headers[strtoupper((string) $header)] = $header;
+        }
+        $data[$headers['AUDIT_SCORE_PERCANTAGE'] ?? 'AUDIT_SCORE_PERCANTAGE'] = AuditScore::stored(
+            $data[$headers['AUDIT_SCORE_PERCANTAGE'] ?? ''] ?? null,
+            $data[$headers['FINAL_AUDIT_SCORE'] ?? ''] ?? null,
+            $data[$headers['MAX_AUDIT_SCORE'] ?? ''] ?? null
+        );
         // DBAL's insert() does not quote column names, and these hold hyphens.
         $quoted = [];
         foreach ($data as $column => $value) {
