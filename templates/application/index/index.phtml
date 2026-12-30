@@ -251,8 +251,8 @@ $config = $this->GlobalConfigHelper();
 			$color = \App\Audit\AuditScore::chartColour($level);
 
 			$barData[] = "{ y : " . (\App\Audit\AuditScore::shown($row['AUDIT_SCORE_PERCENTAGE']) ?? 'null') . ", color : '" . $color . "' }";
-			// The column is text. A blank or other text plots as 0.
-			$volumeData[] = (float) ($row['client_tested_HIV_PM'] ?? 0);
+			// The column is text.
+			$volumeData[] = \Application\Service\CommonService::chartNumber($row['client_tested_HIV_PM'] ?? 0);
 			// The page is public, so the tooltip names the audit date, not the lab.
 			$labNameData[] = \Application\Service\CommonService::jsonEncode($this->translate('Date') . ' : ' . $this->humanReadableDateFormat($row['assesmentofaudit']));
 			$counter++;
@@ -541,9 +541,9 @@ $config = $this->GlobalConfigHelper();
 			$color = \App\Audit\AuditScore::chartColour($level);
 
 			$levelData[] = "{ y : " . ($level ?? 'null') . ", color : '$color' }";
-			// The column is text. A blank or other text plots as 0.
-			$volumeData[] = (float) ($row['client_tested_HIV_PM'] ?? 0);
-			$testerData[] = $row['NumberofTester'] ?? 0;
+			// The column is text.
+			$volumeData[] = \Application\Service\CommonService::chartNumber($row['client_tested_HIV_PM'] ?? 0);
+			$testerData[] = \Application\Service\CommonService::chartNumber($row['NumberofTester'] ?? 0);
 			$labNameData[] = \Application\Service\CommonService::jsonEncode($this->translate('Date') . ' : ' . $this->humanReadableDateFormat($row['assesmentofaudit']) . '<br>');
 			$counter++;
 		}

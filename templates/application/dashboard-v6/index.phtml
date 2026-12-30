@@ -1755,8 +1755,8 @@ $userMappingType = $sessionLogin->userMappingType;
 			$color = \App\Audit\AuditScore::chartColour($level);
 
 			$highVolumeLevelData[] = "{ y : " . ($level ?? 'null') . ", color : '" . $color . "' }";
-			$highVolumeData[] = (isset($row['client_tested_HIV_PM']) ? $row['client_tested_HIV_PM'] : 0);
-			$highVolumeTesterData[] = (isset($row['NumberofTester']) ? $row['NumberofTester'] : 0);
+			$highVolumeData[] = \Application\Service\CommonService::chartNumber($row['client_tested_HIV_PM'] ?? 0);
+			$highVolumeTesterData[] = \Application\Service\CommonService::chartNumber($row['NumberofTester'] ?? 0);
 			$highVolumeLabNameData[] = \Application\Service\CommonService::jsonEncode(\Application\Service\CommonService::escapeHtml($row['facilityname']));
 			$counter++;
 		}

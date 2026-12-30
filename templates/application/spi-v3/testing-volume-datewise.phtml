@@ -20,8 +20,8 @@
             $color = \App\Audit\AuditScore::chartColour($level);
 
             $levelData[] = "{ y : " . ($level ?? 'null') . ", color : '" . $color . "' }";
-            $volumeData[] = (isset($row['avgMonthTesting']) ? $row['avgMonthTesting'] : 0);
-            $testerData[] = (isset($row['NumberofTester']) ? $row['NumberofTester'] : 0);
+            $volumeData[] = \Application\Service\CommonService::chartNumber($row['avgMonthTesting'] ?? 0);
+            $testerData[] = \Application\Service\CommonService::chartNumber($row['NumberofTester'] ?? 0);
             $labNameData[] = \Application\Service\CommonService::jsonEncode($this->translate('Date') . ' : ' . $this->humanReadableDateFormat($row['assesmentofaudit']) . '<br> ' . $this->translate('Facility Name') . ' : ' . \Application\Service\CommonService::escapeHtml($row['facilityname']) . ' <br> ' . $this->translate('Testing Point Name') . ' : ' . \Application\Service\CommonService::escapeHtml($row['testingpointname']) . '<br>');
             $counter++;
         }
