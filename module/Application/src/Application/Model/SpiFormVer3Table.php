@@ -1071,7 +1071,6 @@ class SpiFormVer3Table
             $row[] = CommonService::escapeHtml($aRow['affiliation']);
             $row[] = AuditScore::shown($aRow['AUDIT_SCORE_PERCANTAGE']);
             $row[] = CommonService::escapeHtml(ucwords((string) $aRow['status']));
-            //$print = '<a href="/spi-v3/print/' . $aRow['id'] . '" target="_blank" style="white-space:nowrap;"><i class="fa fa-print"></i> Print</a>';
             if ($aRow['status'] == 'pending' && $approveStatusAction) {
                 $approve = '<br><a href="javascript:void(0);" onclick="approveStatus(' . (int) $aRow['id'] . ')"  style="white-space:nowrap;"><i class="fa fa-check"></i>  Approve</a>';
             }
@@ -1990,7 +1989,6 @@ class SpiFormVer3Table
             $row[] = CommonService::escapeHtml($aRow['affiliation']);
             $row[] = AuditScore::shown($aRow['AUDIT_SCORE_PERCANTAGE']);
             $row[] = CommonService::escapeHtml(ucwords((string) $aRow['status']));
-            //$print = '<a href="/spi-v3/print/' . $aRow['id'] . '" target="_blank" style="white-space:nowrap;"><i class="fa fa-print"></i> Print</a>';
 
             if ($downloadPdfAction) {
                 $downloadPdf = '<br><a href="javascript:void(0);" onclick="downloadPdf(' . (int) $aRow['id'] . ')" style="white-space:nowrap;"><i class="fa fa-download"></i> PDF</a>';
