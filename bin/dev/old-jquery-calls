@@ -27,7 +27,6 @@ const HELPERS = '/(?<![\w$.])(?:window\s*\.\s*)?(?:(?:\$|jQuery)\s*\.\s*(?:trim|
 // jQuery itself, and libraries whose minified code has helpers of the same names.
 const SKIPPED = [
     'public/assets/js/jquery.min.js',
-    'public/assets/js/jquery.dataTables.min.js',
     'public/assets/js/dataTables.min.js',
     'public/assets/js/highcharts.js',
 ];
