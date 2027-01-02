@@ -973,13 +973,6 @@ class OdkFormService
             foreach ($result as $key => $data) {
                 $MyData->addPoints(array($data['level0'], $data['level1'], $data['level2'], $data['level3'], $data['level4'], ...($data['noScore'] > 0 ? [$data['noScore']] : [])), "Level" . $key);
                 $MyData->setSerieDescription("Level" . $key);
-                $rgbColor = [];
-                //Create a loop.
-                foreach (array('r', 'g', 'b') as $color) {
-                    //Generate a random number between 0 and 255.
-                    $rgbColor[$color] = mt_rand(0, 255);
-                }
-                $MyData->setPalette("Level" . $key, array("R" => $rgbColor['r'], "G" => $rgbColor['g'], "B" => $rgbColor['b']));
             }
         }
 
@@ -1016,8 +1009,11 @@ class OdkFormService
         $myPicture->setShadow(true, array("X" => 0, "Y" => 0, "R" => 0, "G" => 0, "B" => 0, "Alpha" => 0));
 
         $PieChart = new Pie($myPicture, $MyData);
-        // The audits without a score, grey as in the dashboard's charts.
-        $PieChart->setSliceColor(5, ["R" => 153, "G" => 153, "B" => 153]);
+        // The colours of the dashboard's charts: levels 0 to 4, then the audits without a score.
+        foreach ([0, 1, 2, 3, 4, null] as $slice => $level) {
+            [$red, $green, $blue] = sscanf(AuditScore::chartColour($level), '#%02x%02x%02x');
+            $PieChart->setSliceColor($slice, ["R" => $red, "G" => $green, "B" => $blue]);
+        }
         $PieChart->draw2DPie(195, 195, array("Radius" => 190, "Border" => true));
         $PieChart->drawPieLegend(5, 390);
         $fileName = 'piechart-spiv6.png';
