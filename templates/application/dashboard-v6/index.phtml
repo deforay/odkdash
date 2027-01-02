@@ -1280,7 +1280,7 @@ $userMappingType = $sessionLogin->userMappingType;
 			$color = \App\Audit\AuditScore::chartColour($level);
 
 			$barData[] = "{ y : " . (\App\Audit\AuditScore::shown($row['AUDIT_SCORE_PERCENTAGE']) ?? 'null') . ", color : '" . $color . "' }";
-			//$volumeData[] = (isset($row['avgMonthTesting']) ? $row['avgMonthTesting'] : 0);
+			$volumeData[] = \Application\Service\CommonService::chartNumber($row['client_tested_HIV_PM'] ?? 0);
 			$labNameData[] = \Application\Service\CommonService::jsonEncode(\Application\Service\CommonService::escapeHtml($row['facilityname']));
 			//$labNameData[] = ("'Date : " . $this->humanReadableDateFormat($row['assesmentofaudit']) . "<br>' + ' ' + 'Facility Name : " . addslashes($row['facilityname']) . " <br> Testing Point Name : " . "<br>'");
 			$counter++;
