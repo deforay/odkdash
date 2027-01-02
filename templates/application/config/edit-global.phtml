@@ -31,7 +31,7 @@
 											</div>
 											<div>
 												<span class="btn btn-default btn-file"><span class="fileinput-new"><?= $this->translate('Select image'); ?></span><span class="fileinput-exists"><?= $this->translate('Change'); ?></span>
-													<input type="file" id="logo" name="logo" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" title="<?= $this->translate('Please select logo image'); ?>" onchange="getNewImage('<?php echo $this->escapeHtml($config['logo']); ?>');">
+													<input type="file" id="logo" name="logo" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" title="<?= $this->translate('Please select logo image'); ?>">
 												</span>
 												<?php
 												if (isset($config['logo']) && trim($config['logo']) != '' && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "logo" . DIRECTORY_SEPARATOR . $config['logo'])) {
@@ -62,7 +62,7 @@
 											</div>
 											<div>
 												<span class="btn btn-default btn-file"><span class="fileinput-new"><?= $this->translate('Select image'); ?></span><span class="fileinput-exists"><?= $this->translate('Change'); ?></span>
-													<input type="file" id="additional_logo" name="additional_logo" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" title="<?= $this->translate('Please select additional logo image'); ?>" onchange="getNewAdditionalLogoImage('<?php echo $this->escapeHtml($config['additional_logo']); ?>');">
+													<input type="file" id="additional_logo" name="additional_logo" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" title="<?= $this->translate('Please select additional logo image'); ?>">
 												</span>
 												<?php
 												if (isset($config['additional_logo']) && trim($config['additional_logo']) != '' && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "logo" . DIRECTORY_SEPARATOR . $config['additional_logo'])) {
@@ -93,7 +93,7 @@
 											</div>
 											<div>
 												<span class="btn btn-default btn-file"><span class="fileinput-new"><?= $this->translate('Select File'); ?></span><span class="fileinput-exists">Change</span>
-													<input type="file" id="template_file" name="template_file" accept=".pdf" title="<?= $this->translate('Please select Template File'); ?>" onchange="getNewTempFile('<?php echo $this->escapeHtml($config['template_file']); ?>');">
+													<input type="file" id="template_file" name="template_file" accept=".pdf" title="<?= $this->translate('Please select Template File'); ?>">
 												</span>
 												<?php
 												if (isset($config['template_file']) && trim($config['template_file']) != '' && is_file(\Application\Service\CommonService::privateUploadFolder('template') . DIRECTORY_SEPARATOR . basename($config['template_file']))) {
@@ -238,30 +238,14 @@
 		$("#removedLogoImage").val(img);
 	}
 
-	function getNewImage(img) {
-		$('#clearImage').hide();
-		$("#removedLogoImage").val(img);
-		$("#logo").addClass("isRequired");
-	}
-
 	function clearTempFile(img) {
 		$('.tempfileinput').fileinput('clear');
 		$('#clearTempFile').hide();
 		$("#removedTempFile").val(img);
 	}
 
-	function getNewTempFile(img) {
-		$('#clearTempFile').hide();
-		$("#removedTempFile").val(img);
-	}
-
 	function clearAdditionalLogo(img) {
 		$('.logoNamefileinput').fileinput('clear');
-		$('#clearAdditionalLogoImage').hide();
-		$("#removedAdditionalLogoImage").val(img);
-	}
-
-	function getNewAdditionalLogoImage(img) {
 		$('#clearAdditionalLogoImage').hide();
 		$("#removedAdditionalLogoImage").val(img);
 	}

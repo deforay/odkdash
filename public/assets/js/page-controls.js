@@ -123,12 +123,25 @@
 
   function clearFileBox($box) {
     $box.find(':file').val('');
-    $box.find('.fileinput-preview').empty();
+    $box.find('.fileinput-preview').empty().data('saved', '');
+    setFileBox($box, false);
+  }
+
+  // Takes back the chosen file. The box shows what it showed before, such as the saved picture.
+  function dropFile($box) {
+    var $preview = $box.find('.fileinput-preview');
+    $box.find(':file').val('');
+    if ($preview.data('saved') !== undefined) {
+      $preview.html($preview.data('saved'));
+    }
     setFileBox($box, false);
   }
 
   function previewFile($box, file) {
     var $preview = $box.find('.fileinput-preview');
+    if ($preview.data('saved') === undefined) {
+      $preview.data('saved', $preview.html());
+    }
     setFileBox($box, true);
     // The line of a box with a fixed height is as high, so its content sits in the middle.
     $preview.css('line-height', $preview[0].style.height);
@@ -194,12 +207,12 @@
     .on('click', '[data-dismiss="fileinput"]', function (event) {
       event.preventDefault();
       var $box = $(this).closest(fileBox);
-      clearFileBox($box);
+      dropFile($box);
       $box.find(':file').trigger('change');
     })
     .on('change', fileBox + ' :file', function () {
       var $box = $(this).closest(fileBox);
-      this.files.length ? previewFile($box, this.files[0]) : clearFileBox($box);
+      this.files.length ? previewFile($box, this.files[0]) : dropFile($box);
     })
     .on('keydown', function (event) {
       if (['ArrowDown', 'ArrowUp', ' '].indexOf(event.key) !== -1) {
