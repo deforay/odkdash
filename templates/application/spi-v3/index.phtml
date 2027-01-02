@@ -97,15 +97,7 @@ if ($acl->isAllowed($role, 'Application\Controller\SpiV3Controller', 'download-p
                   </div>
                   <label for="district" class="col-sm-2 control-label"><?= $this->translate('District'); ?></label>
                   <div class=" col-lg-4 districtFilter">
-                    <select class="form-control" id="district">
-                      <?php
-                      foreach ($levelNamesResult as $levelName) {
-                      ?>
-                        <option value="<?php echo $this->escapeHtml($levelName['province']); ?>"><?php echo $this->escapeHtml(ucwords((string) $levelName['provinceName'])); ?></option>
-                      <?php
-                      }
-                      ?>
-                    </select>
+                    <select class="" id="district" multiple="multiple"></select>
                   </div>
 
                 </div>
@@ -250,6 +242,7 @@ if ($acl->isAllowed($role, 'Application\Controller\SpiV3Controller', 'download-p
   }
   $(document).ready(function() {
     $('#province').mentat({ width: '100%', placeholder: '<?= $this->translate('Select Province/District(s)'); ?>' });
+    $('#district').mentat({ width: '100%', placeholder: <?= \Application\Service\CommonService::jsonEncode($this->translate('Select District(s)')) ?> });
     initDateRange('#date');
     table = initList('#example', {
       url: "<?php echo $this->url('spi-v3-form', array('action' => 'index')); ?>",
@@ -439,17 +432,26 @@ if ($acl->isAllowed($role, 'Application\Controller\SpiV3Controller', 'download-p
       });
   }
 
+  var districtRequest = 0;
+
+  // Loads the districts of the chosen provinces.
   function getAllDistrict() {
     var province = $('#province').val();
-    if (province != '' && province != null) {
-      $.post("<?php echo $this->url('spi-v3-form', array('action' => 'get-district-by-province')); ?>", {
-          province: province
-        },
-        function(data) {
-          $('.districtFilter').html(data);
-        });
-    } else {
-      $('#district').html('');
+    // Only the last request may change the list.
+    var request = ++districtRequest;
+    // A district of the last province must not filter the list in the meantime.
+    $('.districtFilter').html('<select class="" id="district" multiple="multiple"></select>');
+    $('#district').mentat({ width: '100%', placeholder: <?= \Application\Service\CommonService::jsonEncode($this->translate('Select District(s)')) ?> });
+    if (!province || !province.length) {
+      return;
     }
+    $.post("<?php echo $this->url('spi-v3-form', array('action' => 'get-district-by-province')); ?>", {
+        province: province
+      },
+      function(data) {
+        if (request === districtRequest) {
+          $('.districtFilter').html(data);
+        }
+      });
   }
 </script>
