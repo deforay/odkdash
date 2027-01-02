@@ -524,7 +524,7 @@ class OdkFormService
         $db = $this->sm->get('SpiFormVer3DownloadTable');
         $path = CommonService::downloadFile('SPI-RT-Audits-' . time() . '.xlsx');
         $book = new Workbook($path);
-        $book->addRow(['Audit Round No', 'Audit Date', 'Testing Point Type', 'Testing Point Name', 'Level', 'Affiliation', 'Level Name', 'Audit Score']);
+        $book->addRow(['Audit Round No', 'Audit Date', 'Testing Point Type', 'Testing Point Name', 'Level', 'Affiliation', 'Province', 'District', 'Audit Score']);
         $all = static fn($value) => trim((string) $value) == '' ? 'All' : $value;
         foreach ($db->fetchDownloadFilesRow() as $data) {
             $book->addRow([
@@ -534,7 +534,8 @@ class OdkFormService
                 $all($data['testingpointname']),
                 $all($data['level']),
                 $all($data['affiliation']),
-                $all($data['level_name']),
+                $all($data['province']),
+                $all($data['district']),
                 $all($data['AUDIT_SCORE_PERCANTAGE']),
             ]);
         }

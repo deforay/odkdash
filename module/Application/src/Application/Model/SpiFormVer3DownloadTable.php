@@ -26,10 +26,6 @@ class SpiFormVer3DownloadTable
     {
         $loginContainer = new Container('credo');
         $username = $loginContainer->login;
-        $province = null;
-        if (isset($params['province']) && is_array($params['province']) && $params['province'] !== []) {
-            $province = implode(',', $params['province']);
-        }
         $downloadData = [
             'user' => $loginContainer->userId,
             'auditroundno' => (isset($params['auditRndNo']) && trim($params['auditRndNo']) != '') ? $params['auditRndNo'] : null,
@@ -38,7 +34,8 @@ class SpiFormVer3DownloadTable
             'testingpointname' => (isset($params['testPointName']) && trim($params['testPointName']) != '') ? $params['testPointName'] : null,
             'level' => (isset($params['level']) && trim($params['level']) != '') ? $params['level'] : null,
             'affiliation' => (isset($params['affiliation']) && trim($params['affiliation']) != '') ? $params['affiliation'] : null,
-            'level_name' => $province,
+            'province' => self::storedPlaces($params['province'] ?? null),
+            'district' => self::storedPlaces($params['district'] ?? null),
             'AUDIT_SCORE_PERCANTAGE' => (isset($params['scoreLevel']) && trim($params['scoreLevel']) != '') ? $params['scoreLevel'] : null
         ];
         $this->db->insert(self::TABLE, $downloadData);
@@ -49,6 +46,39 @@ class SpiFormVer3DownloadTable
         $resourceName = 'SPI-RT-Form-3-PDF';
         (new EventLogTable($this->db))->addEventLog($subject, $eventType, $action, $resourceName);
         return $downloadId;
+    }
+
+    /** The chosen provinces or districts as a JSON list, or null for none. */
+    private static function storedPlaces(mixed $chosen): ?string
+    {
+        if (!is_array($chosen) || $chosen === []) {
+            return null;
+        }
+        return json_encode(CommonService::inList($chosen), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+    }
+
+    /**
+     * The list that storedPlaces() wrote.
+     *
+     * @return list<string>
+     */
+    private static function places(?string $stored): array
+    {
+        return $stored === null ? [] : json_decode($stored, true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * The provinces of a request. A request made before migration 1.2.15
+     * holds them in level_name, joined with commas.
+     *
+     * @return list<string>
+     */
+    private static function provinces(array $request): array
+    {
+        if ($request['province'] === null && (string) $request['level_name'] !== '') {
+            return explode(',', $request['level_name']);
+        }
+        return self::places($request['province']);
     }
 
     /**
@@ -105,8 +135,13 @@ class SpiFormVer3DownloadTable
             if (isset($queryResult['affiliation']) && $queryResult['affiliation'] != '') {
                 $add('spiv3.affiliation IN (?)', FormChoice::stored($queryResult['affiliation']), ArrayParameterType::STRING);
             }
-            if (isset($queryResult['level_name']) && $queryResult['level_name'] != '') {
-                $add('spiv3.level_name IN (?)', explode(",", $queryResult['level_name']), ArrayParameterType::STRING);
+            $provinces = self::provinces($queryResult);
+            if ($provinces !== []) {
+                $add('f.province IN (?)', $provinces, ArrayParameterType::STRING);
+            }
+            $districts = self::places($queryResult['district']);
+            if ($districts !== []) {
+                $add('f.district IN (?)', $districts, ArrayParameterType::STRING);
             }
 
             if (isset($queryResult['AUDIT_SCORE_PERCANTAGE']) && $queryResult['AUDIT_SCORE_PERCANTAGE'] != '') {
@@ -116,7 +151,8 @@ class SpiFormVer3DownloadTable
                 }
             }
             $result = $this->db->fetchAllAssociative(
-                'SELECT spiv3.* FROM spi_form_v_3 AS spiv3 WHERE ' . implode(' AND ', $where),
+                'SELECT spiv3.* FROM spi_form_v_3 AS spiv3'
+                . ' LEFT JOIN spi_rt_3_facilities AS f ON f.id = spiv3.facility WHERE ' . implode(' AND ', $where),
                 $values,
                 $types
             );
@@ -126,14 +162,26 @@ class SpiFormVer3DownloadTable
         return array('downloadResult' => $queryResult, 'formResult' => $result);
     }
 
-    /** The signed-in user's five newest finished requests. */
+    /**
+     * The signed-in user's five newest finished requests. The provinces and
+     * districts are names, such as "Balaka, Zomba".
+     */
     public function fetchDownloadFilesRow()
     {
         $loginContainer = new Container('credo');
-        return $this->db->fetchAllAssociative(
+        $rows = $this->db->fetchAllAssociative(
             'SELECT * FROM ' . self::TABLE . ' WHERE download_status = 1 AND user = ? ORDER BY r_download_id desc LIMIT 5',
             [$loginContainer->userId]
         );
+        $divisions = $this->db->fetchAllKeyValue('SELECT geo_id, geo_name FROM geographical_divisions');
+        // A facility can hold a name in place of an id. A name stays as it is.
+        $names = static fn(array $places) => implode(', ', array_map(static fn($place) => $divisions[$place] ?? $place, $places));
+        foreach ($rows as &$row) {
+            $row['province'] = $names(self::provinces($row));
+            $row['district'] = $names(self::places($row['district']));
+        }
+        unset($row);
+        return $rows;
     }
 
     /** Records the archive built for a request and the audits in it. */
