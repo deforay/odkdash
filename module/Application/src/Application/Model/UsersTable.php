@@ -200,14 +200,7 @@ class UsersTable
                 $this->db->delete('user_token_map', ['user_id' => $userId]);
                 $this->saveLocationsAndTokens((int) $userId, $params);
             }
-            if (isset($params['existImage']) && $params['existImage'] == '' && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "users")) {
-                $fileName = preg_replace('/[^a-zA-Z0-9_-]/', '', $params['existImage']);
-                $cleanedFileName = CommonService::cleanFileName($fileName);
-                $cleanedFilePath = CommonService::buildSafePath(UPLOAD_PATH . DIRECTORY_SEPARATOR . "users" . DIRECTORY_SEPARATOR, []);
-                unlink($cleanedFilePath . $cleanedFileName);
-                $imageData = array('user_image' => '');
-                $result = $this->db->update('users', $imageData, ['id' => $userId]);
-            }
+            $this->clearUserImage((int) $userId, $params);
 
             $this->saveUserImage((int) $userId);
 
@@ -333,18 +326,21 @@ class UsersTable
                 'contact_no' => $params['mobile_no']
             );
             $this->db->update('users', $data, ['id' => $userId]);
-            if (isset($params['existImage']) && $params['existImage'] == '' && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "users")) {
-                $fileName = preg_replace('/[^a-zA-Z0-9_-]/', '', $params['removedImage']);
-                $cleanedFileName = CommonService::cleanFileName($fileName);
-                $cleanedFilePath = CommonService::buildSafePath(UPLOAD_PATH . DIRECTORY_SEPARATOR . "users" . DIRECTORY_SEPARATOR, []);
-
-                unlink($cleanedFilePath . $cleanedFileName);
-                $imageData = array('user_image' => '');
-                $result = $this->db->update('users', $imageData, ['id' => $userId]);
-            }
+            $this->clearUserImage((int) $userId, $params);
             $this->saveUserImage((int) $userId);
 
             return $userId;
+        }
+    }
+
+    /**
+     * Clears the user's photo if the form's "Clear" was pressed. The form sends
+     * the photo it showed as removedImage, so a newer photo stays.
+     */
+    private function clearUserImage(int $userId, $params): void
+    {
+        if (($params['existImage'] ?? null) === '') {
+            $this->db->update('users', ['user_image' => ''], ['id' => $userId, 'user_image' => $params['removedImage'] ?? '']);
         }
     }
 
@@ -358,9 +354,43 @@ class UsersTable
             return;
         }
         $folder = CommonService::buildSafePath(UPLOAD_PATH, ['users']);
-        $fileName = $folder === false ? null : UploadedImage::save($_FILES['user_image'], $folder, time() . '_' . $userId, 320, 214);
+        $fileName = $folder === false ? null : UploadedImage::save($_FILES['user_image'], $folder, $userId . '_' . CommonService::generateRandomString(16), 320, 214);
         if ($fileName !== null) {
             $this->db->update('users', ['user_image' => '/uploads/users/' . $fileName], ['id' => $userId]);
+        }
+    }
+
+    /**
+     * The address of the user's photo, or '' if there is none. Inside a
+     * transaction it locks the user's row, so a second save waits for the first.
+     */
+    public function userImage(int $userId): string
+    {
+        return (string) $this->db->fetchOne('SELECT user_image FROM users WHERE id = ? FOR UPDATE', [$userId]);
+    }
+
+    /**
+     * Deletes the user's last photo after a save that cleared or replaced it.
+     * Call this after the commit, because a deleted file cannot be rolled back.
+     */
+    public function finishImageChange(int $userId, string $lastImage): void
+    {
+        $image = $this->userImage($userId);
+        if ($image === $lastImage) {
+            return;
+        }
+        // The page header shows the signed-in user's photo from the session.
+        $loginContainer = new Container('credo');
+        if ((int) $loginContainer->userId === $userId) {
+            $loginContainer->userImage = $image;
+        }
+        $file = UPLOAD_PATH . DIRECTORY_SEPARATOR . 'users' . DIRECTORY_SEPARATOR . basename($lastImage);
+        if (
+            $lastImage === '/uploads/users/' . basename($lastImage)
+            && is_file($file)
+            && $this->db->fetchOne('SELECT 1 FROM users WHERE user_image = ?', [$lastImage]) === false
+        ) {
+            unlink($file);
         }
     }
 

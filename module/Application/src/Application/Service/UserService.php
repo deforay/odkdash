@@ -60,9 +60,12 @@ class UserService
         $configResult = $this->sm->get('Config');
         $db->beginTransaction();
         try {
+            $userId = (int) base64_decode($params['userId']);
+            $lastImage = $this->usersTable->userImage($userId);
             $result = $this->usersTable->updateUserDetails($params, $configResult);
             if ($result > 0) {
                 $db->commit();
+                $this->usersTable->finishImageChange($userId, $lastImage);
                 //<-- Event log
                 $subject = $result;
                 $eventType = 'user-update';
@@ -107,9 +110,12 @@ class UserService
         $db = $this->sm->get(Connection::class);
         $db->beginTransaction();
         try {
+            $userId = (int) (new Container('credo'))->userId;
+            $lastImage = $this->usersTable->userImage($userId);
             $result = $this->usersTable->updateUserProfileDetails($params);
             if ($result > 0) {
                 $db->commit();
+                $this->usersTable->finishImageChange($userId, $lastImage);
                 //<-- Event log
                 $subject = $result;
                 $eventType = 'user-profile-update';
