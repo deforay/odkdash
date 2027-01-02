@@ -132,8 +132,13 @@ class GlobalTable
             $extension = strtolower(pathinfo($_FILES['template_file']['name'], PATHINFO_EXTENSION));
             $string = CommonService::generateRandomString(6) . ".";
             $tempName = "template" . $string . $extension;
-            if (move_uploaded_file($_FILES["template_file"]["tmp_name"], CommonService::privateUploadFolder('template') . DIRECTORY_SEPARATOR . $tempName)) {
+            $templateFolder = CommonService::privateUploadFolder('template');
+            if (move_uploaded_file($_FILES["template_file"]["tmp_name"], $templateFolder . DIRECTORY_SEPARATOR . $tempName)) {
+                $oldName = (string) $this->getGlobalValue('template_file');
                 $this->update(array('global_value' => $tempName), array('global_name' => 'template_file'));
+                if ($oldName !== '' && $oldName !== $tempName) {
+                    $this->deleteFile($templateFolder, $oldName);
+                }
             }
         }
         $out = '';
